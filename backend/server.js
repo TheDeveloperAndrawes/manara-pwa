@@ -15,14 +15,21 @@ app.use(express.json());
 // تقديم ملفات الفرونت إند من الفولدر الرئيسي للمشروع
 app.use(express.static(path.join(__dirname, "..")));
 
-// إعداد مجلد رفع الفيديوهات وإتاحته للعرض
-const sermonUploadDir = path.join(__dirname, "uploads", "sermons");
-fs.mkdirSync(sermonUploadDir, { recursive: true });
+const sermonUploadDir = process.env.VERCEL
+  ? path.join("/tmp", "uploads", "sermons")
+  : path.join(__dirname, "uploads", "sermons");
+
+try {
+  fs.mkdirSync(sermonUploadDir, { recursive: true });
+} catch (err) {
+  console.warn("Could not create upload dir:", err.message);
+}
 app.use("/uploads/sermons", express.static(sermonUploadDir));
 
 // ملف الحفظ الدائم للبيانات
-const dataFilePath = path.join(__dirname, "data.json");
-
+ const dataFilePath = process.env.VERCEL
+  ? path.join("/tmp", "data.json")
+  : path.join(__dirname, "data.json");
 function createUniqueId(prefix) {
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
