@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الخولاجي المقدس</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-dark: #141210;
+      --card-bg: #1e1b18;
+      --card-hover: #28231e;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --coptic-color: #6fd3c8;
+      --role-color: #ff7362;
+      --mard-color: #f3c65f;
+      --text-main: #f5f2eb;
+      --text-muted: #b8b0a2;
+      --border-color: rgba(212, 175, 55, 0.28);
+      --reader-font-size: 1.2rem;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Cairo", "Tahoma", sans-serif;
+      margin: 0;
+      padding: 0;
+      line-height: 1.95;
+    }
+
+    .kholagy-header {
+      background: linear-gradient(180deg, #241f1a 0%, var(--bg-dark) 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.4rem 1rem;
+      text-align: center;
+      transition: 0.3s ease-out;
+      margin-top: 20px;
+      border: #d4af37 solid;
+      border-radius: 10px;
+    }
+    .kholagy-header:hover{
+       transform: scale(0.9);
+       }
+
+    .kholagy-header h1 {
+      color: var(--gold);
+      margin: 0 0 0.25rem;
+      font-size: 1.8rem;
+    }
+
+    .kholagy-header p {
+      color: var(--text-muted);
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 1.3rem 1.1rem 3rem;
+    }
+
+    /* شبكة الأقسام الرئيسية */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 850px) {
+      .sections-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .sections-grid { grid-template-columns: 1fr; }
+    }
+
+    .menu-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.35rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 110px;
+    }
+
+    .menu-card:hover {
+      background: var(--card-hover);
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .menu-card-title {
+      color: var(--gold);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .menu-card-sub {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* شاشة القراءة */
+    .reader-view {
+      display: none;
+    }
+
+    .reader-view.active {
+      display: block;
+    }
+
+    .reader-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .back-btn {
+      background: var(--gold);
+      color: #141210;
+      border: none;
+      border-radius: 10px;
+      padding: 0.45rem 1rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .current-section-badge {
+      color: var(--gold);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .tools-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .ctrl-btn.active-mode {
+      background: var(--gold);
+      color: #141210;
+      border-color: var(--gold);
+    }
+
+    /* شريط عنوان الصلاة واختيار الجزئية */
+    .prayer-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 0.85rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 720px) {
+      .prayer-controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .prayer-banner-heading {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-right: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      color: var(--gold);
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .custom-dropdown {
+      position: relative;
+      user-select: none;
+    }
+
+    .dropdown-trigger {
+      width: 100%;
+      background: var(--card-bg);
+      color: var(--gold);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.65rem 0.95rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .custom-dropdown.open .dropdown-trigger,
+    .dropdown-trigger:hover {
+      border-color: var(--gold);
+      background: var(--card-hover);
+    }
+
+    .dropdown-arrow {
+      font-size: 0.8rem;
+      transition: transform 0.2s ease;
+      color: var(--gold);
+    }
+
+    .custom-dropdown.open .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      left: 0;
+      z-index: 40;
+      background: #191613;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 0.35rem;
+      max-height: 290px;
+      overflow-y: auto;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .custom-dropdown.open .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-option {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      color: var(--text-main);
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: block;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .dropdown-option:hover {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .dropdown-option.selected {
+      background: var(--gold);
+      color: #141210;
+      font-weight: bold;
+    }
+
+    .search-box {
+      margin-bottom: 1rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.58rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+
+    .prayer-block {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.35rem;
+      margin-bottom: 1.15rem;
+      scroll-margin-top: 25px;
+    }
+
+    .prayer-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .prayer-title {
+      color: var(--gold);
+      font-size: 1.22rem;
+      margin: 0;
+    }
+
+    .part-counter {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: bold;
+    }
+
+    .prayer-role {
+      color: var(--role-color);
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(255, 115, 98, 0.08);
+      border: 1px solid rgba(255, 115, 98, 0.24);
+      padding: 0.16rem 0.65rem;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    /* القبطي المعرّب جنب العربي في نفس الصف */
+    .line-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px dashed rgba(212, 175, 55, 0.14);
+      align-items: start;
+    }
+
+    .line-pair.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .line-pair:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .side-ar {
+      font-size: var(--reader-font-size);
+      color: var(--text-main);
+      padding-inline-end: 0.6rem;
+    }
+
+    .side-coptic-ar {
+      font-size: calc(var(--reader-font-size) * 0.96);
+      color: var(--coptic-color);
+      border-inline-start: 1px solid rgba(212, 175, 55, 0.2);
+      padding-inline-start: 0.85rem;
+    }
+
+    @media (max-width: 760px) {
+      .line-pair {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+      .side-ar {
+        padding-inline-end: 0;
+      }
+      .side-coptic-ar {
+        border-inline-start: none;
+        border-top: 1px dashed rgba(111, 211, 200, 0.22);
+        padding-inline-start: 0;
+        padding-top: 0.35rem;
+      }
+    }
+
+    /* شكل احترافي هادئ للأدوار والمردات */
+    .speaker-tag {
+      display: inline-flex;
+      align-items: center;
+      color: #ff8577;
+      font-weight: 700;
+      font-size: 0.92em;
+      background: rgba(255, 115, 98, 0.1);
+      border-bottom: 1.5px solid rgba(255, 115, 98, 0.45);
+      padding: 0.02rem 0.42rem;
+      border-radius: 5px;
+      margin-inline-end: 0.35rem;
+      line-height: 1.55;
+      vertical-align: baseline;
+    }
+
+    .mard-tag {
+      display: inline-flex;
+      align-items: center;
+      color: #f6cf6c;
+      font-weight: 700;
+      font-size: 0.92em;
+      background: rgba(212, 175, 55, 0.13);
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.55);
+      padding: 0.02rem 0.48rem;
+      border-radius: 5px;
+      margin-inline-end: 0.35rem;
+      line-height: 1.55;
+      vertical-align: baseline;
+    }
+
+    .part-pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .bottom-pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    mark {
+      background: var(--gold);
+      color: #141210;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="kholagy-header">
+    <h1>الخولاجي المقدس</h1>
+    <p>اختر القسم الطقسي للقراءة</p>
+  </header>
+
+  <main class="container">
+    <!-- 1. قائمة الأقسام الرئيسية -->
+    <section class="sections-grid" id="sectionsMenu"></section>
+
+    <!-- 2. شاشة القراءة -->
+    <section class="reader-view" id="readerView">
+      <div class="reader-topbar">
+        <button class="back-btn" id="backToMenuBtn">→ الأقسام</button>
+        <span class="current-section-badge" id="currentSectionTitle"></span>
+        <div class="tools-group">
+          <button class="ctrl-btn" id="toggleFullPrayerBtn">عرض الصلاة كاملة</button>
+          <button class="ctrl-btn" id="fontInc">+ خط</button>
+          <button class="ctrl-btn" id="fontDec">- خط</button>
+        </div>
+      </div>
+
+      <!-- عنوان الصلاة واختيار الجزئية -->
+      <div class="prayer-controls-row">
+        <h2 class="prayer-banner-heading" id="prayerBannerTitle"></h2>
+
+        <div class="custom-dropdown" id="partDropdown">
+          <button type="button" class="dropdown-trigger" id="partTrigger">
+            <span id="partTriggerLabel">اختر جزء الصلاة</span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div class="dropdown-menu" id="partMenu"></div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="ابحث داخل القسم..." />
+      </div>
+
+      <div id="kholagyContent"></div>
+
+      <div class="part-pager" id="singlePartPager">
+        <button class="ctrl-btn" id="prevPartBtn">→ الجزء السابق</button>
+        <button class="ctrl-btn" id="nextPartBtn">الجزء التالي ←</button>
+      </div>
+
+      <div class="bottom-pager">
+        <button class="ctrl-btn" id="prevSectionBtn">→ القسم السابق</button>
+        <button class="ctrl-btn" id="nextSectionBtn">القسم التالي ←</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="liturgy-texts.js"></script>
+  <script src="kholagy.js"></script>
+</body>
+</html>

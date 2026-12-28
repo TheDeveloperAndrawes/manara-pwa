@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
+    <title>منارة الكنيسة | للخدمات الكنسية</title>
+    <style>
+        .login-mode-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px auto 8px;
+            direction: rtl;
+        }
+        .login-mode-btn {
+            padding: 8px 16px;
+            border-radius: 9px;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            background: rgba(20, 17, 10, 0.9);
+            color: #f3e6be;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .login-mode-btn.active {
+            background: linear-gradient(135deg, #d4af37, #b58e1f);
+            color: #141109;
+            font-weight: 800;
+        }
+        .login-toast {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            width: min(92vw, 460px);
+            padding: 14px 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 1.5;
+            direction: rtl;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+        }
+        .login-toast.is-visible {
+            display: block;
+        }
+        .login-toast.is-error {
+            background: #5c1616;
+            border: 1px solid #ff6b6b;
+            color: #ffe3e3;
+        }
+        .login-toast.is-success {
+            background: #174928;
+            border: 1px solid #69db7c;
+            color: #d3f9d8;
+        }
+        .forms .details p {
+            font-size: 0.92rem;
+            line-height: 10px;
+            margin-left: 10px;
+            color: #f5e6b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-toast" id="login-feedback" role="alert" aria-live="polite"></div>
+
+    <h1 class="text-gradient">   منارة الكنيسة | كل خدمات الكنيسة في مكان واحد</h1>
+
+    <div class="login-mode-bar">
+        <button type="button" class="login-mode-btn active" id="mode-user-btn">دخول بالإيميل</button>
+        <button type="button" class="login-mode-btn" id="mode-admin-btn">دخول كأدمن</button>
+    </div>
+
+    <form id="manara-login-form" class="forms" novalidate>
+        <div dir="rtl" class="input1" id="email-field-box">
+            <h5>البريد الإلكتروني</h5>
+            <input type="email" placeholder="Email" id="login-email" required>
+        </div>
+
+        <div dir="rtl" class="input2" id="password-field-box">
+            <h5 id="password-label">كلمة المرور</h5>
+            <input type="password" placeholder="password" id="login-password" required>
+        </div>
+
+        <div dir="rtl" class="click1">
+            <button type="submit" id="login-submit-btn">تسجيل الدخول</button>
+
+            <div class="click2">
+                <button type="button" id="register-account-btn">إنشاء حساب</button>
+            </div>
+        </div>
+
+        <div class="cross">
+            <img src="9.jpg" alt="">
+        </div>
+
+        <div class="details">
+            <p>لأَنَّهُ هكَذَا أَحَبَّ اللهُ الْعَالَمَ حَتَّى بَذَلَ ابْنَهُ الْوَحِيدَ، لِكَيْ لَا</p>
+            <p>يَهْلِكَ كُلُّ مَنْ يُؤْمِنُ بِهِ، بَلْ تَكُونُ لَهُ الْحَيَاةُ الأَبَدِيَّةُ.</p>
+        </div>
+    </form>
+
+    <div class="dev">
+        <h5>Andrawes Ayman</h5>
+        <h5>للتواصل مع البشمهندس</h5>
+
+        <a target="_blank" href="https://wa.me/1501930817"><img src="what.jpg" alt=""></a>
+        <a target="_blank" href="https://www.instagram.com/andrew1_ayman/"><img src="instajpg.jpg" alt=""></a>
+        <a target="_blank" href="https://www.facebook.com/profile.php?id=61594370043295"><img src="fac.jpg" alt=""></a>
+        <a target="_blank" href="https://github.com/TheDeveloperAndrawes"><img src="git1.jpg" alt=""></a>
+    </div>
+
+    <script src="auth-session.js"></script>
+    <script>
+        const modeUserBtn = document.getElementById("mode-user-btn");
+        const modeAdminBtn = document.getElementById("mode-admin-btn");
+        const passwordLabel = document.getElementById("password-label");
+        const emailInput = document.getElementById("login-email");
+        const passwordInput = document.getElementById("login-password");
+        const loginForm = document.getElementById("manara-login-form");
+        const registerBtn = document.getElementById("register-account-btn");
+        const feedbackEl = document.getElementById("login-feedback");
+
+        let selectedRole = "user";
+        let toastTimer = null;
+
+        function showFeedback(message, type = "error") {
+            feedbackEl.textContent = message;
+            feedbackEl.classList.remove("is-error", "is-success");
+            feedbackEl.classList.add("is-visible", type === "success" ? "is-success" : "is-error");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                feedbackEl.classList.remove("is-visible");
+            }, 4000);
+        }
+
+        function clearFeedback() {
+            feedbackEl.textContent = "";
+            feedbackEl.classList.remove("is-visible", "is-error", "is-success");
+        }
+
+        function setLoginMode(role) {
+            selectedRole = role;
+            clearFeedback();
+            if (role === "admin") {
+                modeAdminBtn.classList.add("active");
+                modeUserBtn.classList.remove("active");
+                passwordLabel.textContent = "مفتاح الأدمن";
+                passwordInput.placeholder = "أدخل مفتاح الأدمن";
+            } else {
+                modeUserBtn.classList.add("active");
+                modeAdminBtn.classList.remove("active");
+                passwordLabel.textContent = "كلمة المرور";
+                passwordInput.placeholder = "password";
+            }
+        }
+
+        modeUserBtn.addEventListener("click", () => setLoginMode("user"));
+        modeAdminBtn.addEventListener("click", () => setLoginMode("admin"));
+
+        function validateEmailAndPassword() {
+            const email = (emailInput.value || "").trim();
+            const password = (passwordInput.value || "").trim();
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!email || !emailPattern.test(email)) {
+                showFeedback("من فضلك أدخل بريد إلكتروني صحيح (مثال: name@gmail.com).", "error");
+                emailInput.focus();
+                return null;
+            }
+            if (!password) {
+                showFeedback(
+                    selectedRole === "admin"
+                        ? "من فضلك أدخل مفتاح الأدمن للمتابعة."
+                        : "من فضلك أدخل كلمة المرور للمتابعة.",
+                    "error"
+                );
+                passwordInput.focus();
+                return null;
+            }
+            return { email, password };
+        }
+
+        loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            clearFeedback();
+            const creds = validateEmailAndPassword();
+            if (!creds) return;
+
+            if (selectedRole === "admin") {
+                if (creds.password !== MANARA_DEFAULT_ADMIN_KEY) {
+                    showFeedback("بيانات الأدمن غير صحيحة! تأكد من مفتاح الأدمن وحاول مرة أخرى.", "error");
+                    passwordInput.focus();
+                    return;
+                }
+                setManaraSession({
+                    role: "admin",
+                    email: creds.email,
+                    adminKey: creds.password
+                });
+                showFeedback("تم تسجيل الدخول كأدمن بنجاح!", "success");
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 900);
+                return;
+            }
+
+            setManaraSession({
+                role: "user",
+                email: creds.email
+            });
+            showFeedback("تم تسجيل الدخول بالإيميل بنجاح!", "success");
+            setTimeout(() => {
+                window.location.href = "home.html";
+            }, 900);
+        });
+
+        registerBtn.addEventListener("click", () => {
+            clearFeedback();
+            const creds = validateEmailAndPassword();
+            if (!creds) return;
+
+            localStorage.setItem("manara_registered_email", creds.email);
+            setManaraSession({
+                role: "user",
+                email: creds.email
+            });
+            showFeedback("تم إنشاء الحساب وتسجيل الدخول بنجاح!", "success");
+            setTimeout(() => {
+                window.location.href = "home.html";
+            }, 900);
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="sermons.css">
+    <title>العظات المرئية | منارة الكنيسة</title>
+    <style>
+        .sermon-card-actions,
+        .sermon-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .select-sermon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid #d4af37;
+            background: linear-gradient(135deg, #d4af37, #b89222);
+            color: #141109;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .select-sermon-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .sermon-featured-card {
+            background: rgba(24, 20, 12, 0.88);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 14px;
+        }
+
+        .sermon-featured-card h2 {
+            margin: 8px 0;
+            color: #ffe28a;
+        }
+
+        .sermon-meta {
+            color: #cbb982;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .sermon-summary {
+            line-height: 1.75;
+            color: #f3eee0;
+        }
+
+        .admin-upload-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            background: #12100c;
+            color: #f5efd8;
+            font-family: inherit;
+        }
+
+        .file-upload-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            background: #12100c;
+        }
+
+        .file-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 7px;
+            border: 1px solid #d4af37;
+            background: linear-gradient(135deg, #d4af37, #b89222);
+            color: #141109;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .file-upload-label {
+            color: #cbb982;
+            font-size: 0.86rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #video-file {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="into">
+            <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
+        </div>
+
+        <b>منـارة الكـنيسـة | للـخدمـات الكـنيـسيـة</b>
+        <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+        <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
+        <a href="favorites.html"><i class="fa-solid fa-bookmark"></i> المفضلة</a>
+        <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
+
+        <div class="dropdown">
+            <button class="dropbtn">
+                <h5><i class="fa-solid fa-gear"></i> الوضع</h5>
+            </button>
+            <div class="dropdown-content">
+                <a href="#" id="dark-mode"><i class="fa-solid fa-moon"></i> الداكن</a>
+                <a href="#" id="light-mode"><i class="fa-solid fa-sun"></i> الفاتح</a>
+            </div>
+        </div>
+
+        <div class="out">
+            <a href="log in.html"><button>تسجيل الخروج</button></a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <section class="sermons-container">
+            <div class="sermons-header">
+                <i class="fa-solid fa-video"></i>
+                <h1>العظات المرئية</h1>
+                <p>اختر ملقي العظة ثم اختر اسم العظة لمشاهدتها ومتابعة النقاط الرئيسية</p>
+            </div>
+
+            <div class="sermon-selectors">
+                <div class="selector-group">
+                    <label for="speaker-select"><i class="fa-solid fa-user"></i> ملقي العظة</label>
+                    <select id="speaker-select"></select>
+                </div>
+
+                <div class="selector-group">
+                    <label for="sermon-select"><i class="fa-solid fa-microphone-lines"></i> اسم العظة</label>
+                    <select id="sermon-select"></select>
+                </div>
+            </div>
+
+            <div class="sermons-grid" id="sermons-grid"></div>
+
+            <div class="sermon-viewer" id="sermon-viewer">
+                <div class="sermon-meta-row">
+                    <span class="sermon-speaker-badge" id="sermon-speaker"></span>
+                </div>
+                <h2 id="sermon-title">اختر عظة</h2>
+
+                <div class="video-wrapper" id="video-wrapper"></div>
+
+                <div class="sermon-notes" id="sermon-notes"></div>
+            </div>
+        </section>
+
+        <section class="upload-section admin-only" style="display: none; max-width: 900px; margin: 24px auto; padding: 20px; background: #1a1712; border: 1px solid #d4af37; border-radius: 12px;">
+            <h3 style="margin-bottom: 14px; color: #f5d77f;">
+                <i class="fa-solid fa-cloud-arrow-up"></i> إضافة عظة جديدة (رفع فيديو أو رابط يوتيوب)
+            </h3>
+
+            <form id="upload-sermon-video-form" class="upload-sermon-box" enctype="multipart/form-data">
+                <div style="display: grid; gap: 12px;">
+                    <input type="text" id="video-speaker" name="speaker" class="admin-upload-input" placeholder="ملقي العظة (مثال: البابا شنودة الثالث)" required />
+                    <input type="text" id="video-title" name="title" class="admin-upload-input" placeholder="عنوان العظة" required />
+                    <textarea id="video-summary" name="summary" rows="3" class="admin-upload-input" placeholder="ملخص مختصر للعظة (اختياري)"></textarea>
+                    <input type="url" id="video-youtube" name="youtubeUrl" class="admin-upload-input" placeholder="رابط فيديو يوتيوب (اختياري لو هترفع ملف من جهازك)" />
+
+                    <div class="file-upload-row">
+                        <span class="file-upload-label" id="video-file-label">لم يتم اختيار ملف فيديو</span>
+                        <label for="video-file" class="file-upload-btn">
+                            <i class="fa-solid fa-folder-open"></i> اختيار ملف
+                        </label>
+                        <input type="file" id="video-file" name="video" accept="video/mp4,video/webm,video/ogg,video/quicktime" />
+                    </div>
+
+                    <button type="submit" class="select-sermon-btn" style="justify-content: center;">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ العظة
+                    </button>
+                </div>
+                <p id="upload-video-status" style="margin-top: 10px; color: #f5d77f;"></p>
+            </form>
+        </section>
+    </div>
+
+    <script src="auth-session.js"></script>
+    <script src="favorites.js"></script>
+    <script src="sermons.js"></script>
+    <script>
+        const videoFileInput = document.getElementById("video-file");
+        const videoFileLabel = document.getElementById("video-file-label");
+        if (videoFileInput && videoFileLabel) {
+            videoFileInput.addEventListener("change", () => {
+                const file = videoFileInput.files && videoFileInput.files[0];
+                videoFileLabel.textContent = file ? file.name : "لم يتم اختيار ملف فيديو";
+            });
+        }
+    </script>
+</body>
+</html>

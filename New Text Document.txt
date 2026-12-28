@@ -1,0 +1,80 @@
+     الداتا بتاعت الصلاة سواء باكر لغايت منتصف الليل   
+
+
+const ......Texts = {
+  lordsPrayer: ` `,
+  thanksgiving: ` `,
+  ps50:` `,
+  vespersStart: ``,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+  ps:` `,
+علي حسب الصلاة اكتب اسمها زي صلاة الحادي عشر vespers
+  ...... Gospel:` `,
+......Litany1:` `,
+
+ vespersLitany2:` `,
+ vespersLitany3:` `,
+ vespersLitany4:` `,
+ vespersLitany5:` `,
+ vespersLitany6:` `,
+ kyrie41: `كِيرِيَالِيسُونَ Kuri\`e \`ele\`hcon (يَا رَبُّ ارْحَمْ) — ٤١ مَرَّةً`,
+
+trisagion:` `,
+
+lordsPrayer:` `,
+ 
+
+........Absolution:` `,
+
+endPrayer:` `
+
+
+ };
+
+
+ازار الصلاة  
+ id: " example sixth",
+  label: "example صلاة السَّاعَةُ  ",
+  sub: "الساعة السادسة - الظهيرة",
+  desc: "رَتَّبَتِ الْكَنِيسَةُ هَذِهِ الصَّلاَةَ تَذْكَاراً لِلسَّاعَةِ الَّتِي صُلِبَ فِيهَا السَّيِّدُ الْمَسِيحُ عَلَى الصَّلِيبِ لأَجْلِ خَلاَصِنَا.",
+  parts: [
+    { id: "s-lords", title: "الصَّلاَةُ الرَّبَّانِيَّةُ", text: .....Texts.lordsPrayer },
+    { id: "s-thanks", title: "صَلاَةُ الشُّكْرِ", text: .....Texts.thanksgiving },
+    { id: "s-ps50", title: "الْمَزْمُورُ الْخَمْسُونَ", text: .....Texts.ps50 },
+    { id: "s-start", title: "بَدْءُ الصَّلاَةِ", text: .....Texts.sixthStart },
+    { id: "s-ps53", title: "(1) الْمَزْمُورُ الثَّالِثُ وَالْخَمْسُونَ", text: ....Texts.ps53 },
+    { id: "s-ps56", title: "(2) الْمَزْمُورُ السَّادِسُ وَالْخَمْسُونَ", text: .....Texts.ps56 },
+    { id: "s-ps60", title: "(3) الْمَزْمُورُ السِّتُّونَ", text: .....Texts.ps60 },
+    { id: "s-ps62", title: "(4) الْمَزْمُورُ الثَّانِي وَالسِّتُّونَ", text: ......Texts.ps62 },
+    { id: "s-ps66", title: "(5) الْمَزْمُورُ السَّادِسُ وَالسِّتُّونَ", text: ....Texts.ps66 },
+    { id: "s-ps69", title: "(6) الْمَزْمُورُ التَّاسِعُ وَالسِّتُّونَ", text: ....Texts.ps69 },
+    { id: "s-ps83", title: "(7) الْمَزْمُورُ الثَّالِثُ وَالثَّمَانُونَ", text: ....Texts.ps83 },
+    { id: "s-ps84", title: "(8) الْمَزْمُورُ الرَّابِعُ وَالثَّمَانُونَ", text: ....Texts.ps84 },
+    { id: "s-ps85", title: "(9) الْمَزْمُورُ الْخَامِسُ وَالثَّمَانُونَ", text: ....Texts.ps85 },
+    { id: "s-ps86", title: "(10) الْمَزْمُورُ السَّادِسُ وَالثَّمَانُونَ", text: ....Texts.ps86 },
+    { id: "s-ps90", title: "(11) الْمَزْمُورُ التِّسْعُونَ", text: .....Texts.ps90 },
+    { id: "s-ps92", title: "(12) الْمَزْمُورُ الثَّانِي وَالتِّسْعُونَ", text: .....Texts.ps92 },
+    { id: "s-gospel", title: "إِنْجِيلُ السَّاعَةِ السَّادِسَةِ (مَتَّى 5: 1-16)", text: .....Texts.sixthGospel },
+{ id: "s-litany1", title: "الْقِطْعَةُ الأُولَى", text: ....Texts.sixthLitany1 },
+    { id: "s-litany2", title: "الْقِطْعَةُ الثَّانِيَةُ", text: .....Texts.sixthLitany2 },
+    { id: "s-litany3", title: "الْقِطْعَةُ الثَّالِثَةُ", text: .....Texts.sixthLitany3 },
+    { id: "s-litany4", title: "الْقِطْعَةُ الرَّابِعَةُ", text: .....Texts.sixthLitany4 },
+    { id: "s-litany5", title: "الْقِطْعَةُ الْخَامِسَةُ", text: ....Texts.sixthLitany5 },
+    { id: "s-litany6", title: "الْقِطْعَةُ السَّادِسَةُ", text: .....Texts.sixthLitany6 },
+        { id: "s-kyrie41", title: "كِيرِيَالِيسُونَ (41 مَرَّةً)", text: ....Texts.kyrie41 },
+    { id: "s-trisagion", title: "قُدُّوسٌ قُدُّوسٌ قُدُّوسٌ", text: .....Texts.trisagion },
+    { id: "t-lords", title: "الصَّلاَةُ الرَّبَّانِيَّةُ", text: TEXTS.lordsPrayer },
+    { id: "s-absolution", title: "التَّحْلِيلُ", text: .....Texts.sixthAbsolution },
+    { id: "s-end", title: "طَلِبَةٌ تُصَلَّى آخِرَ كُلِّ سَاعَةٍ", text: .....Texts.endPrayer }
+  ]
+},

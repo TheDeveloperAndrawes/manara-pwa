@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="hymns-songs.css">
+    <title>الترانيم الروحية | منارة الكنيسة</title>
+</head>
+<body>
+    <nav>
+        <div class="into">
+            <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
+        </div>
+       
+        <b>منـارة الكـنيسـة | للـخدمـات الكـنيـسيـة</b>
+         <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+        <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
+        <a href="favorites.html"><i class="fa-solid fa-bookmark"></i> المفضلة</a>
+        <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
+ 
+        <div class="dropdown">
+            <button class="dropbtn">
+                <h5><i class="fa-solid fa-gear"></i> الوضع</h5>
+            </button>
+            <div class="dropdown-content">
+                <a href="#" id="dark-mode"><i class="fa-solid fa-moon"></i> الداكن</a>
+                <a href="#" id="light-mode"><i class="fa-solid fa-sun"></i> الفاتح</a>
+            </div>
+        </div>
+
+        <div class="out">
+            <a href="log in.html"><button>تسجيل الخروج</button></a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <section class="songs-container">
+            <div class="songs-header">
+                <i class="fa-solid fa-guitar"></i>
+                <h1>الترانيم الروحية</h1>
+                <p>اختر ترنيمة للاستماع ومتابعة الكلمات</p>
+            </div>
+
+            <div class="songs-grid" id="songs-grid"></div>
+
+            <div class="song-viewer" id="song-viewer">
+                <span class="song-category" id="song-category"></span>
+                <h2 id="song-title">اختر ترنيمة</h2>
+                <audio id="song-audio" controls preload="none">
+                    متصفحك لا يدعم تشغيل الملفات الصوتية.
+                </audio>
+                <div class="song-lyrics" id="song-lyrics"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="hymns-songs.js"></script>
+</body>
+</html>

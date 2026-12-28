@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="katamaros.css">
+    <title>القطمارس | منارة الكنيسة</title>
+</head>
+<body>
+    <nav>
+        <div class="into">
+            <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
+        </div>
+       
+        <b>منـارة الكـنيسـة | للـخدمـات الكـنيـسيـة</b>
+        
+         <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+        <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
+        <a href="favorites.html"><i class="fa-solid fa-bookmark"></i> المفضلة</a>
+        <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
+ 
+        <div class="dropdown">
+            <button class="dropbtn">
+                <h5><i class="fa-solid fa-gear"></i> الوضع</h5>
+            </button>
+            <div class="dropdown-content">
+                <a href="#" id="dark-mode"><i class="fa-solid fa-moon"></i> الداكن</a>
+                <a href="#" id="light-mode"><i class="fa-solid fa-sun"></i> الفاتح</a>
+            </div>
+        </div>
+
+        <div class="out">
+            <a href="log in.html"><button>تسجيل الخروج</button></a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <section class="katamaros-container">
+            <div class="katamaros-header">
+                <i class="fa-solid fa-book-open-reader"></i>
+                <h1>القطمارس (قراءات القداس اليومية)</h1>
+                <p>البولس، الكاثوليكون، الإبركسيس، والمزمور والإنجيل</p>
+            </div>
+
+            <div class="katamaros-tabs">
+                <button class="reading-tab active" data-reading="pauline">البولس</button>
+                <button class="reading-tab" data-reading="catholic">الكاثوليكون</button>
+                <button class="reading-tab" data-reading="acts">الإبركسيس</button>
+                <button class="reading-tab" data-reading="gospel">المزمور والإنجيل</button>
+            </div>
+
+            <div class="reading-box">
+                <h2 id="reading-title">البولس</h2>
+                <p class="reading-ref" id="reading-ref"></p>
+                <div class="reading-text" id="reading-text"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="katamaros.js"></script>
+</body>
+</html>

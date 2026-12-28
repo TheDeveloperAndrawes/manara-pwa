@@ -1,0 +1,853 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    padding: 20px;
+    direction: rtl;
+}
+
+.service-card {
+    background: rgba(26, 21, 12, 0.92);
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-4px);
+    border-color: #d4af37;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.service-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    color: #ffe28a;
+    font-size: 1.35rem;
+}
+
+.service-card h3 {
+    margin: 0;
+    color: #ffe28a;
+    font-size: 1.15rem;
+}
+
+.service-card p {
+    margin: 0;
+    color: #e6d8ad;
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.service-link {
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #d4af37, #b58e1f);
+    color: #141109;
+    font-weight: 800;
+    font-size: 0.86rem;
+}
+
+.fav-add-btn {
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    background: rgba(212, 175, 55, 0.12);
+    color: #ffe28a;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: #161411;
+    overflow-x: hidden;
+}
+
+/* تخصيص شكل شريط التمرير الذهبي */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1818;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d4af37;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #f5e6b3;
+}
+
+nav img {
+    height: 40px;
+    width: auto;
+}
+
+/* شريط التنقل المتجاوب */
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    background-color: rgb(26, 24, 24);
+    padding: 10px 20px;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+nav a {
+    color: rgb(212, 212, 212);
+    font-size: 18px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #d4af37;
+    filter: drop-shadow(0px 0px 2px rgb(193, 147, 10));
+}
+
+nav b {
+    color: #d4af37;
+    font-size: 19px;
+}
+
+.dropdown {
+    display: inline-block;
+    position: relative;
+    
+}
+
+.dropdown button {
+    background-color: rgb(255, 205, 3);
+    border-radius: 10px;
+    color: black;
+    transition: 0.3s ease;
+    padding: 8px 14px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    min-width: 105px;
+    transition: 0.3s ease;
+}
+.dropdown button :hover{
+    transform: scale(1.1);
+
+}
+.dropdown button h5,
+.dropdown button h6 {
+    color: #161411;
+    margin: 0;
+    font-size: 18px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 115%;
+    right: 0;
+    min-width: 140px;
+    background-color: #161411;
+    border: 1px solid #d4af37;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    padding: 5px;
+    border-radius: 6px;
+}
+
+.dropdown-content.show {
+    display: block;
+}
+
+.dropdown-content a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 12px;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 15px;
+    border-radius: 4px;
+}
+
+.dropdown-content a:hover {
+    background-color: rgb(255, 205, 3);
+    color: #161411;
+}
+
+.out button {
+        background: #010101;
+    height: 38px;
+    border: 1px solid #848484;
+    border-radius: 10px;
+    font-size: 14px;
+    padding: 0 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    
+ 
+}
+
+.out button:hover {
+    background-color: #1b1d1d;
+    color: #010101;
+}
+.out button b :hover{
+    background: #010101;
+}
+/* القسم الرئيسي */
+.hero {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    padding: 110px 20px 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    isolation: isolate;
+}
+
+.hero::before {
+    content: "";
+    position: fixed;
+    inset: -20px; 
+    background-image: url("church.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: blur(8px) brightness(0.6);
+    z-index: -1;
+}
+
+/* كارت آية اليوم */
+.daily-verse-card {
+    background: linear-gradient(rgba(12, 10, 8, 0.72), rgba(12, 10, 8, 0.82)), url("12\ \(2\).jpg");
+    background-size: cover;
+    background-position: center;
+    border: 2px solid #d4af37;
+    border-radius: 20px;
+    padding: 35px 30px;
+    max-width: 800px;
+    width: 100%;
+    margin-top: 15px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85), inset 0 0 25px rgba(212, 175, 55, 0.15);
+    position: relative;
+}
+
+.verse-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #d4af37;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.verse-text {
+    font-size: clamp(18px, 2.5vw, 24px);
+    line-height: 1.8;
+    color: #f5e6b3;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.verse-ref {
+    display: block;
+    font-size: 17px;
+    color: #d4af37;
+    margin-bottom: 25px;
+}
+
+.verse-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+
+.verse-actions button {
+    background-color: transparent;
+    color: #d4af37;
+    border: 1px solid #d4af37;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.verse-actions button:hover {
+    background-color: #d4af37;
+    color: #161411;
+    font-weight: bold;
+}
+
+/* شبكة الكروت المتجاوبة باستخدام CSS Grid */
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 40px auto 0;
+}
+
+/* توحيد تصميم كل الكروت في تنسيق واحد منظم */
+.services-card,
+.services-card1,
+.services-card5,
+.services-card6 {
+    background-color: rgba(23, 22, 22, 0.95);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 20px;
+    border-radius: 15px;
+    text-decoration: none;
+    color: #e0e0e0;
+    transition: 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    gap: 15px;
+}
+
+.services-card:hover,
+.services-card1:hover,
+.services-card5:hover,
+.services-card6:hover {
+    transform: translateY(-9px);
+    border-color: #d4af37;
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+}
+
+/* مقاسات الصور الموحدة داخل الكروت */
+.services-grid img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+    padding: 0;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.services-grid h3 {
+    color: #d4af37;
+    filter: drop-shadow(0px 0px 4px rgba(195, 189, 18, 0.5));
+    font-size: 22px;
+    margin: 0;
+}
+
+.services-grid p {
+    font-size: 17px;
+    line-height: 1.6;
+    color: #cccccc;
+    margin: 0;
+}
+
+.services-grid button {
+    background-color: #d4af37;
+    color: #161411;
+    font-weight: bold;
+    width: 150px;
+    height: 42px;
+    border: none;
+    border-radius: 10px;
+    margin: 5px auto 0;
+    font-size: 17px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.services-grid button:hover {
+    transform: scale(1.06);
+    background-color: #2d2a2a;
+    color: #faf31c;
+    border: 1px solid #d4af37;
+    box-shadow: 0px 0px 12px rgba(212, 175, 55, 0.4);
+}
+
+/* =========================================
+   تعديلات الشاشات المتوسطة والموبايل (Responsive)
+   ========================================= */
+
+@media (max-width: 992px) {
+    nav {
+        justify-content: center;
+        padding: 12px 15px;
+        gap: 12px;
+    }
+
+    nav b {
+        width: 100%;
+        text-align: center;
+        font-size: 18px;
+    }
+
+    .hero {
+        padding-top: 155px;
+    }
+}
+
+@media (max-width: 600px) {
+    nav {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    nav a {
+        font-size: 15px;
+    }
+
+    nav b {
+        font-size: 16px;
+    }
+
+    .hero {
+        padding: 180px 15px 40px;
+    }
+
+    .daily-verse-card {
+        padding: 25px 18px;
+        border-radius: 15px;
+    }
+
+    .verse-actions button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   تنسيقات الوضع الفاتح (Light Mode)
+   ========================================= */
+
+body.light-mode {
+    background-color: #f7f3eb; /* خلفية عاجية دافية مريحة للعين */
+    color: #2b2318;
+}
+
+/* تفتيح خلفية الكنيسة الضبابية في الوضع الفاتح */
+body.light-mode .hero::before {
+    filter: blur(8px) brightness(1.05) opacity(0.25);
+}
+
+/* شريط التنقل في الوضع الفاتح */
+body.light-mode nav {
+    background-color: rgba(255, 252, 245, 0.95);
+    border-bottom: 1px solid #c59b27;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode nav a {
+    color: #3a2e1f;
+    font-weight: 600;
+}
+
+body.light-mode nav a:hover,
+body.light-mode nav b {
+    color: #9e7614; /* ذهبي برونزي غامق عشان يبان بوضوح فوق الخلفية الفاتحة */
+}
+
+body.light-mode .dropdown-content {
+    background-color: #fffcf5;
+    border: 1px solid #c59b27;
+}
+
+body.light-mode .dropdown-content a {
+    color: #2b2318;
+}
+
+body.light-mode .out button {
+    background-color: #fffcf5;
+    color: #2b2318;
+    border-color: #9e7614;
+}
+
+body.light-mode .out button:hover {
+    background-color: #9e7614;
+    color: #ffffff;
+}
+
+/* كروت الخدمات في الوضع الفاتح */
+body.light-mode .services-card,
+body.light-mode .services-card1,
+body.light-mode .services-card5,
+body.light-mode .services-card6 {
+    background-color: rgba(255, 253, 248, 0.92);
+    border: 1px solid rgba(184, 138, 28, 0.45);
+    color: #2b2318;
+    box-shadow: 0 6px 20px rgba(60, 45, 20, 0.08);
+}
+
+body.light-mode .services-grid h3 {
+    color: #9e7614;
+    filter: none;
+}
+
+body.light-mode .services-grid p {
+    color: #4a3f30;
+}
+
+/* كارت آية اليوم بيفضل محافظ على خلفيته الدافئة بس إطاره وظله بيتظبطوا */
+body.light-mode .daily-verse-card {
+    border-color: #b88a1c;
+    box-shadow: 0 12px 30px rgba(60, 45, 20, 0.25);
+}
+.out a button{
+    background: rgb(0, 0, 0);
+    color: white;
+}
+.out a button:hover{
+    background: rgb(28, 28, 28);
+    color: white;
+}
+    /* =========================================================
+   إصلاح شامل للنمط الفاتح (Light Mode) لصفحة الأجبية
+   ========================================================= */
+:is(body.light-mode, body.light, [data-theme="light"]) {
+  background: #f6f2e7 !important;
+  color: #1f1b14 !important;
+  overflow-x: clip;
+}
+
+/* شريط التنقل العلوي لمنع التزاحم أو الخروج الأفقي */
+:is(body.light-mode, body.light, [data-theme="light"]) nav {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  flex-wrap: wrap !important;
+  gap: 8px 12px !important;
+}
+
+/* كل الحاويات والصناديق والكروت الداخلية */
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(
+    .agpeya-hero,
+    .agpeya-container,
+    .prayer-header,
+    .agpeya-header,
+    .toolbar,
+    .controls-bar,
+    .agpeya-toolbar,
+    .audio-panel,
+    .audio-box,
+    .now-playing,
+    .prayer-card,
+    .agpeya-card,
+    .reading-card,
+    .step-card,
+    .item-card,
+    .text-card,
+    .reader-box,
+    .liturgy-reader,
+    .toc-sidebar,
+    .contents-sidebar,
+    aside,
+    [class*="header"],
+    [class*="banner"],
+    [class*="toolbar"],
+    [class*="panel"],
+    [class*="player"],
+    [class*="reader"],
+    [class*="card"],
+    [class*="box"]
+  ) {
+  background: #fffdf7 !important;
+  background-color: #fffdf7 !important;
+  background-image: none !important;
+  color: #1f1b14 !important;
+  border-color: rgba(161, 122, 18, 0.35) !important;
+  box-shadow: 0 6px 18px rgba(31, 27, 20, 0.06) !important;
+}
+
+/* القوائم المنسدلة وحقول البحث */
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(select, input[type="search"], input[type="text"], textarea) {
+  background: #f4efe3 !important;
+  background-image: none !important;
+  color: #1f1b14 !important;
+  border-color: rgba(161, 122, 18, 0.45) !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"]) ::placeholder {
+  color: #6d624f !important;
+}
+
+/* الأزرار الثانوية */
+:is(body.light-mode, body.light, [data-theme="light"])
+  button:not(.active):not(.btn-gold):not(.primary-btn) {
+  background: #f3ede0 !important;
+  color: #1f1b14 !important;
+  border-color: rgba(161, 122, 18, 0.45) !important;
+}
+
+/* العناصر النشطة في القائمة الجانبية أو التبويبات */
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(aside .active, .toc-item.active, .part-btn.active, .liturgy-tab.active, .mode-btn.active) {
+  background: #d4af37 !important;
+  color: #161209 !important;
+  font-weight: 700 !important;
+}
+
+/* نصوص الصلاة والآيات والمقاطع لضمان تباين عالٍ */
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(
+    .prayer-text,
+    .prayer-text *,
+    .reader-body,
+    .reader-body *,
+    .reader-text,
+    .reader-text *,
+    .verse,
+    .item-content,
+    .item-content *,
+    p,
+    li
+  ) {
+  color: #1b1711 !important;
+  opacity: 1 !important;
+}
+
+/* العناوين والعدادات */
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(h1, h2, h3, h4, .card-title, .section-title, .counter, .step-counter) {
+  color: #7a5406 !important;
+}
+
+/* مشغل الصوت */
+:is(body.light-mode, body.light, [data-theme="light"]) audio {
+  filter: none !important;
+  background: #efe9da !important;
+  border-radius: 10px;
+}
+/* 1. إخفاء القائمة المنسدلة التانية (اللي عليها X) وتوسيع الأولى */
+#item-select,
+.item-select,
+select:nth-of-type(2) {
+  display: none !important;
+}
+
+.selectors-row,
+.agpeya-selectors,
+.controls-top {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+}
+
+/* 2. النمط الفاتح الكامل + الحفاظ على الأخضر زي الداكن */
+:is(body.light-mode, body.light, [data-theme="light"]) {
+  background: #f6f2e7 !important;
+  color: #1f1b14 !important;
+  overflow-x: clip;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"]) nav {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  flex-wrap: wrap !important;
+  gap: 8px 12px !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(
+    .agpeya-hero,
+    .agpeya-container,
+    .prayer-header,
+    .agpeya-header,
+    .toolbar,
+    .controls-bar,
+    .agpeya-toolbar,
+    .audio-panel,
+    .audio-box,
+    .now-playing,
+    .prayer-card,
+    .agpeya-card,
+    .reading-card,
+    .step-card,
+    .item-card,
+    .text-card,
+    .reader-box,
+    .liturgy-reader,
+    .toc-sidebar,
+    .contents-sidebar,
+    aside,
+    [class*="header"],
+    [class*="banner"],
+    [class*="toolbar"],
+    [class*="panel"],
+    [class*="player"],
+    [class*="reader"],
+    [class*="card"],
+    [class*="box"]
+  ) {
+  background: #fffdf7 !important;
+  background-color: #fffdf7 !important;
+  background-image: none !important;
+  color: #1f1b14 !important;
+  border-color: rgba(161, 122, 18, 0.35) !important;
+  box-shadow: 0 6px 18px rgba(31, 27, 20, 0.06) !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(select, input[type="search"], input[type="text"], textarea) {
+  background: #f4efe3 !important;
+  background-image: none !important;
+  color: #1f1b14 !important;
+  border-color: rgba(161, 122, 18, 0.45) !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"]) ::placeholder {
+  color: #6d624f !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  button:not(.active):not(.btn-gold):not(.primary-btn) {
+  background: #f3ede0 !important;
+  color: #1f1b14 !important;
+  border-color: rgba(161, 122, 18, 0.45) !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(aside .active, .toc-item.active, .part-btn.active, .liturgy-tab.active, .mode-btn.active) {
+  background: #d4af37 !important;
+  color: #161209 !important;
+  font-weight: 700 !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(
+    .prayer-text,
+    .prayer-text *,
+    .reader-body,
+    .reader-body *,
+    .reader-text,
+    .reader-text *,
+    .verse,
+    .item-content,
+    .item-content *,
+    p,
+    li
+  ) {
+  color: #1b1711 !important;
+  opacity: 1 !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(h1, h2, h3, h4, .card-title, .section-title, .counter, .step-counter) {
+  color: #7a5406 !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"]) audio {
+  filter: none !important;
+  background: #efe9da !important;
+  border-radius: 10px;
+}
+
+/* 3. شريط الصلاة الكاملة + الأخضر في الفاتح زي الداكن */
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(.now-playing, .audio-status-bar, [class*="now-playing"], [class*="status-bar"]) {
+  background: #eaf5ee !important;
+  background-image: none !important;
+  color: #14532d !important;
+  border-color: rgba(22, 101, 52, 0.45) !important;
+  font-weight: 700 !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(.now-playing *, .audio-status-bar *, [class*="now-playing"] *, [class*="status-bar"] *) {
+  color: #14532d !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(aside, .toc-sidebar, .contents-sidebar)
+  :is(
+    .completed,
+    .done,
+    .read,
+    .is-done,
+    .is-read,
+    [data-done="true"],
+    [class*="done"],
+    [class*="completed"],
+    [class*="green"]
+  ) {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  color: #15803d !important;
+  font-weight: 700 !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(
+    .prayer-card h2,
+    .prayer-card h3,
+    .reading-card h2,
+    .reading-card h3,
+    .agpeya-card h2,
+    .agpeya-card h3,
+    .item-title,
+    .prayer-title,
+    .active-item-title
+  ) {
+  color: #15803d !important;
+  border-bottom-color: #16a34a !important;
+}
+
+:is(body.light-mode, body.light, [data-theme="light"])
+  :is(.prayer-card, .reading-card, .agpeya-card)
+  :is(hr, .divider, .title-bar, .card-header) {
+  border-color: rgba(22, 163, 74, 0.55) !important;
+}

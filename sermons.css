@@ -1,0 +1,406 @@
+.sermons-container {
+    width: 100%;
+    max-width: 1040px;
+    margin-top: 20px;
+    text-align: center;
+}
+    .sermon-card-actions .save-sermon-btn,
+.sermon-actions .save-sermon-btn,
+.save-sermon-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 15px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d4af37 !important;
+    background: rgba(212, 175, 55, 0.16) !important;
+    color: #ffe28a !important;
+    font-family: inherit !important;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+
+.save-sermon-btn:hover:not(:disabled) {
+    background: rgba(212, 175, 55, 0.28) !important;
+    border-color: #f3d26b !important;
+    transform: translateY(-1px) !important;
+}
+
+.save-sermon-btn.is-saved,
+.save-sermon-btn:disabled {
+    opacity: 0.9 !important;
+    cursor: default !important;
+    background: rgba(212, 175, 55, 0.25) !important;
+    border-color: #d4af37 !important;
+}
+.upload-sermon-box {
+    background: rgba(24, 20, 12, 0.88);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.upload-sermon-box h3 {
+    margin-top: 0;
+    color: #ffe28a;
+}
+
+.upload-sermon-box .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.upload-sermon-box input,
+.upload-sermon-box textarea {
+    flex: 1 1 220px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(14, 12, 8, 0.85);
+    color: #f6f1e3;
+    font-family: inherit;
+}
+
+.sermon-video-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    background: #0b0905;
+    margin: 14px 0;
+}
+
+.sermon-video-wrapper video,
+.sermon-video-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.no-video-note {
+    color: #cbb982;
+    font-size: 0.9rem;
+    margin: 10px 0;
+}
+
+.upload-status {
+    color: #f3d26b;
+    font-size: 0.9rem;
+    margin: 6px 0 0;
+}
+.sermons-header {
+    background: rgba(15, 15, 15, 0.85);
+    border: 2px solid #d4af37;
+    border-radius: 18px;
+    padding: 25px 20px;
+    margin-bottom: 24px;
+    color: #ffffff;
+}
+
+.sermons-header i {
+    font-size: 36px;
+    color: #d4af37;
+    margin-bottom: 10px;
+}
+
+.sermons-header h1 {
+    color: #d4af37;
+    font-size: clamp(24px, 3vw, 32px);
+    margin-bottom: 8px;
+}
+
+.sermons-header p {
+    color: #d8d8d8;
+    font-size: 17px;
+}
+
+.sermons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+ 
+
+.sermon-card:hover,
+.sermon-card.active {
+    border-color: #d4af37;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
+}
+
+.sermon-card small {
+    display: inline-block;
+    color: #d4af37;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.sermon-card h3 {
+    font-size: 18px;
+    color: #f5e6b3;
+}
+
+.sermon-viewer {
+    background-color: rgba(20, 19, 19, 0.96);
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    border-radius: 18px;
+    padding: 28px 24px;
+    text-align: right;
+    color: #f2ece1;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+}
+
+.sermon-speaker {
+    display: inline-block;
+    background-color: #d4af37;
+    color: #161411;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 3px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.sermon-viewer h2 {
+    color: #f5e6b3;
+    font-size: 24px;
+    margin-bottom: 14px;
+}
+
+/* حاوية الفيديو المتجاوبة */
+.video-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #0c0b0b;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.video-wrapper iframe,
+.video-wrapper video {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.video-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    color: #cbbd93;
+    padding: 20px;
+    text-align: center;
+}
+
+.video-placeholder i {
+    font-size: 40px;
+    color: #d4af37;
+}
+
+.sermon-notes {
+    font-size: 19px;
+    line-height: 2;
+    color: #e6dfd1;
+    padding-top: 14px;
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.sermon-notes p {
+    margin-bottom: 10px;
+}
+
+/* دعم الوضع الفاتح */
+body.light-mode .sermons-header,
+body.light-mode .sermon-card,
+body.light-mode .sermon-viewer {
+    background-color: rgba(255, 253, 248, 0.96);
+    border-color: #c59b27;
+    color: #2b2318;
+}
+
+body.light-mode .sermons-header h1,
+body.light-mode .sermon-card small,
+body.light-mode .sermon-card h3,
+body.light-mode .sermon-viewer h2 {
+    color: #9e7614;
+}
+
+body.light-mode .sermons-header p,
+body.light-mode .sermon-notes {
+    color: #4a3f30;
+}
+
+body.light-mode .video-wrapper {
+    background-color: #f4efe3;
+}
+
+body.light-mode .video-placeholder {
+    color: #4a3f30;
+}
+.sermon-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.sermon-card {
+    background-color: rgba(23, 22, 22, 0.95);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: right;
+    color: #f2ece1;
+    cursor: pointer;
+    transition: 0.25s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sermon-card:hover,
+.sermon-card.active {
+    border-color: #d4af37;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
+}
+
+.sermon-field {
+    background-color: rgba(14, 13, 13, 0.75);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.sermon-field small {
+    display: block;
+    color: #d4af37;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.sermon-title-text {
+    font-size: 17px;
+    font-weight: bold;
+    color: #f5e6b3;
+    margin: 0;
+}
+
+.sermon-speaker-text {
+    font-size: 15px;
+    color: #e6dfd1;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sermon-speaker-text i {
+    color: #d4af37;
+}
+
+/* دعم الوضع الفاتح */
+body.light-mode .sermon-field {
+    background-color: rgba(245, 238, 220, 0.8);
+    border-color: rgba(158, 118, 20, 0.35);
+}
+
+body.light-mode .sermon-field small,
+body.light-mode .sermon-title-text,
+body.light-mode .sermon-speaker-text i {
+    color: #9e7614;
+}
+
+body.light-mode .sermon-speaker-text {
+    color: #2b2318;
+}
+body.light-mode .sermon-speaker-badge {
+    background-color: rgba(158, 118, 20, 0.12);
+    color: #6f510b;
+    border-color: #9e7614;
+}
+.sermon-selectors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+    text-align: right;
+}
+
+.selector-group {
+    background-color: rgba(20, 19, 19, 0.95);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.selector-group label {
+    color: #d4af37;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.selector-group select {
+    width: 100%;
+    background-color: rgba(12, 11, 11, 0.95);
+    color: #f5e6b3;
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
+    outline: none;
+    cursor: pointer;
+}
+
+.selector-group select:focus {
+    border-color: #d4af37;
+}
+
+body.light-mode .selector-group {
+    background-color: rgba(255, 253, 248, 0.96);
+    border-color: #c59b27;
+}
+
+body.light-mode .selector-group label {
+    color: #9e7614;
+}
+
+body.light-mode .selector-group select {
+    background-color: #fffcf5;
+    color: #2b2318;
+    border-color: #9e7614;
+}
+.out a button{
+    background: rgb(0, 0, 0);
+    color: white;
+}
+.out a button:hover{
+    background: rgb(28, 28, 28);
+    color: white;
+}
+ 

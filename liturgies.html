@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="liturgies.css">
+    <title>القداسات الإلهية الكاملة | منارة الكنيسة</title>
+</head>
+<body>
+    <nav>
+        <div class="into">
+            <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
+        </div>
+
+        <b>منـارة الكـنيسـة | للـخدمـات الكـنيـسيـة</b>
+        <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+        <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
+        <a href="favorites.html"><i class="fa-solid fa-bookmark"></i> المفضلة</a>
+        <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
+
+        <div class="dropdown">
+            <button type="button" class="dropbtn">
+                <h5><i class="fa-solid fa-gear"></i> الوضع</h5>
+            </button>
+            <div class="dropdown-content">
+                <a href="#" id="dark-mode"><i class="fa-solid fa-moon"></i> الداكن</a>
+                <a href="#" id="light-mode"><i class="fa-solid fa-sun"></i> الفاتح</a>
+            </div>
+        </div>
+
+        <div class="out">
+            <a href="log in.html"><button type="button">تسجيل الخروج</button></a>
+        </div>
+    </nav>
+
+    <div class="hero liturgy-hero">
+        <section class="liturgy-container">
+            <div class="liturgy-header">
+                <i class="fa-solid fa-church"></i>
+                <h1>القداسات الإلهية الكاملة</h1>
+                <p>اختر القداس وطريقة المتابعة: صوت، فيديو، أو صوت وفيديو معاً</p>
+            </div>
+
+            <!-- اختيار القداس -->
+            <div class="liturgy-tabs" id="liturgy-tabs">
+                <button type="button" class="liturgy-tab active" data-liturgy="basilian">
+                    <i class="fa-solid fa-cross"></i> القداس الباسيلي
+                </button>
+                <button type="button" class="liturgy-tab" data-liturgy="gregorian">
+                    <i class="fa-solid fa-cross"></i> القداس الغريغوري
+                </button>
+                <button type="button" class="liturgy-tab" data-liturgy="cyril">
+                    <i class="fa-solid fa-cross"></i> القداس الكيرلسي
+                </button>
+            </div>
+
+            <!-- اختيار طريقة العرض -->
+            <div class="media-modes" id="media-modes">
+                <button type="button" class="mode-btn active" data-mode="both">
+                    <i class="fa-solid fa-layer-group"></i> صوت وفيديو معاً
+                </button>
+                <button type="button" class="mode-btn" data-mode="audio">
+                    <i class="fa-solid fa-volume-high"></i> صوت فقط
+                </button>
+                <button type="button" class="mode-btn" data-mode="video">
+                    <i class="fa-solid fa-film"></i> فيديو فقط
+                </button>
+            </div>
+
+            <!-- منطقة الوسائط -->
+            <div class="media-stage" id="media-stage">
+                <div class="media-box" id="audio-box">
+                    <h3><i class="fa-solid fa-volume-high"></i> الاستماع الصوتي</h3>
+                    <audio id="liturgy-audio" controls preload="none"></audio>
+
+                    <div id="yt-audio-wrapper" class="yt-audio-wrapper" style="display: none;">
+                        <iframe id="yt-audio-frame" title="مشغل صوت القداس" allow="autoplay; encrypted-media"></iframe>
+                    </div>
+
+                    <p class="media-note" id="audio-status"></p>
+                </div>
+
+                <div class="media-box" id="video-box">
+                    <h3><i class="fa-solid fa-film"></i> المشاهدة المرئية</h3>
+                    <div class="video-wrapper" id="video-wrapper"></div>
+                    <p class="media-note" id="video-status"></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="liturgies.js"></script>
+</body>
+</html>

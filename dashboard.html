@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>لوحة التحكم | منارة الكنيسة</title>
+    <style>
+        :root {
+            --bg-main: #0d0b07;
+            --bg-panel: #17130c;
+            --bg-card: #1f1a10;
+            --gold: #d4af37;
+            --gold-bright: #ffe28a;
+            --text-main: #f7f1e1;
+            --text-muted: #c8b682;
+            --border-gold: rgba(212, 175, 55, 0.35);
+            --danger: #a62626;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .dash-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-gold);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-gold);
+            margin-bottom: 8px;
+        }
+
+        .brand-box i {
+            font-size: 1.5rem;
+            color: var(--gold);
+        }
+
+        .brand-box strong {
+            color: var(--gold-bright);
+            font-size: 1rem;
+            display: block;
+        }
+
+        .brand-box small {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            color: var(--text-main);
+            text-decoration: none;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: right;
+            transition: 0.2s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(212, 175, 55, 0.14);
+            border-color: var(--border-gold);
+            color: var(--gold-bright);
+        }
+
+        .main-area {
+            padding: 24px;
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-gold);
+        }
+
+        .top-bar h1 {
+            margin: 0;
+            font-size: 1.45rem;
+            color: var(--gold-bright);
+        }
+
+        .admin-badge {
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid var(--gold);
+            color: var(--gold-bright);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .stat-card .label {
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .value {
+            color: var(--gold-bright);
+            font-size: 1.65rem;
+            font-weight: 800;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel-card h2 {
+            margin: 0 0 14px;
+            font-size: 1.15rem;
+            color: var(--gold-bright);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-gold);
+            background: #120f09;
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+
+        .gold-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--gold);
+            background: linear-gradient(135deg, #d4af37, #b58e1f);
+            color: #141109;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-gold);
+            background: #120f09;
+        }
+
+        .file-btn {
+            padding: 7px 14px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #d4af37, #b58e1f);
+            color: #141109;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        #dash-video-file {
+            display: none;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            color: var(--gold-bright);
+        }
+
+        .del-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        @media (max-width: 820px) {
+            .dash-layout {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                border-left: none;
+                border-bottom: 1px solid var(--border-gold);
+            }
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dash-layout">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <i class="fa-solid fa-church"></i>
+                <div>
+                    <strong>منارة الكنيسة</strong>
+                    <small>لوحة تحكم الأدمن</small>
+                </div>
+            </div>
+
+            <button type="button" class="nav-item active" data-section="overview-sec">
+                <i class="fa-solid fa-chart-pie"></i> نظرة عامة
+            </button>
+            <button type="button" class="nav-item" data-section="sermons-sec">
+                <i class="fa-solid fa-video"></i> إدارة العظات والرفع
+            </button>
+            <button type="button" class="nav-item" data-section="calendar-sec">
+                <i class="fa-solid fa-calendar-days"></i> التقويم الكنسي
+            </button>
+            <button type="button" class="nav-item" data-section="favorites-sec">
+                <i class="fa-solid fa-bookmark"></i> عناصر المفضلة
+            </button>
+            <a href="home.html" class="nav-item">
+                <i class="fa-solid fa-house"></i> العودة للموقع
+            </a>
+            <a href="log in.html" class="nav-item out-link">
+                <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+            </a>
+        </aside>
+
+        <main class="main-area">
+            <div class="top-bar">
+                <h1>لوحة تحكم الأدمن</h1>
+                <span class="admin-badge" id="admin-email-badge">وضع الأدمن مفعل</span>
+            </div>
+
+            <section id="overview-sec" class="dash-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="label">إجمالي العظات</div>
+                        <div class="value" id="stat-sermons">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">عدد الوعاظ</div>
+                        <div class="value" id="stat-speakers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">مناسبات التقويم</div>
+                        <div class="value" id="stat-calendar">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">عناصر المفضلة</div>
+                        <div class="value" id="stat-favorites">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sermons-sec" class="dash-section">
+                <div class="panel-card">
+                    <h2><i class="fa-solid fa-cloud-arrow-up"></i> إضافة عظة جديدة</h2>
+                    <form id="dash-upload-form" class="form-grid" enctype="multipart/form-data">
+                        <input type="text" id="dash-speaker" class="field-input" placeholder="ملقي العظة" required>
+                        <input type="text" id="dash-title" class="field-input" placeholder="عنوان العظة" required>
+                        <textarea id="dash-summary" rows="2" class="field-input" placeholder="ملخص مختصر (اختياري)"></textarea>
+                        <input type="url" id="dash-youtube" class="field-input" placeholder="رابط يوتيوب (اختياري)">
+                        <div class="file-row">
+                            <span id="dash-file-label" style="color:#c8b682;font-size:0.86rem;">لم يتم اختيار ملف فيديو</span>
+                            <label for="dash-video-file" class="file-btn">اختيار ملف</label>
+                            <input type="file" id="dash-video-file" accept="video/mp4,video/webm,video/ogg,video/quicktime">
+                        </div>
+                        <button type="submit" class="gold-btn">حفظ العظة</button>
+                    </form>
+                    <p id="dash-upload-msg" style="color:#ffe28a;margin-top:10px;"></p>
+                </div>
+
+                <div class="panel-card">
+                    <h2><i class="fa-solid fa-list"></i> العظات المسجلة</h2>
+                    <input type="text" id="dash-search-sermons" class="field-input" placeholder="ابحث بعنوان العظة أو اسم الواعظ...">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>العنوان</th>
+                                <th>الواعظ</th>
+                                <th>النوع</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-sermons-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="calendar-sec" class="dash-section">
+                <div class="panel-card">
+                    <h2><i class="fa-solid fa-calendar-plus"></i> إضافة مناسبة للتقويم الكنسي</h2>
+                    <form id="dash-calendar-form" class="form-grid">
+                        <div class="two-col">
+                            <select id="cal-month" class="field-input" required>
+                                <option value="tout">توت</option>
+                                <option value="baba">بابة</option>
+                                <option value="hatour">هاتور</option>
+                                <option value="kiahk">كيهك</option>
+                                <option value="toba">طوبة</option>
+                                <option value="amshir">أمشير</option>
+                                <option value="baramhat">برمهات</option>
+                                <option value="baramouda">برمودا</option>
+                                <option value="bashans">بشنس</option>
+                                <option value="paona">بؤونة</option>
+                                <option value="epip">أبيب</option>
+                                <option value="mesra">مسرى</option>
+                                <option value="nasie">النسيء</option>
+                            </select>
+                            <input type="text" id="cal-date" class="field-input" placeholder="التاريخ (مثال: ٢١ كيهك)" required>
+                        </div>
+                        <input type="text" id="cal-title" class="field-input" placeholder="عنوان المناسبة" required>
+                        <input type="text" id="cal-desc" class="field-input" placeholder="وصف مختصر (اختياري)">
+                        <button type="submit" class="gold-btn">إضافة المناسبة</button>
+                    </form>
+                    <p id="dash-cal-msg" style="color:#ffe28a;margin-top:10px;"></p>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الشهر</th>
+                                <th>التاريخ</th>
+                                <th>المناسبة</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-calendar-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="favorites-sec" class="dash-section">
+                <div class="panel-card">
+                    <h2><i class="fa-solid fa-bookmark"></i> العناصر المحفوظة في المفضلة</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>النوع</th>
+                                <th>العنوان</th>
+                                <th>الرابط</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-favorites-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="auth-session.js"></script>
+    <script>
+        if (typeof isManaraAdmin !== "function" || !isManaraAdmin()) {
+            alert("هذه اللوحة متاحة للأدمن فقط.");
+            window.location.href = "log in.html";
+        }
+
+        const session = typeof getManaraSession === "function" ? getManaraSession() : null;
+        const badge = document.getElementById("admin-email-badge");
+        if (badge && session && session.email) {
+            badge.textContent = `أدمن: ${session.email}`;
+        }
+
+        document.querySelectorAll(".nav-item[data-section]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".nav-item[data-section]").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                const targetEl = document.getElementById(btn.getAttribute("data-section"));
+                if (targetEl) targetEl.scrollIntoView({ behavior: "smooth" });
+            });
+        });
+
+        const fileInput = document.getElementById("dash-video-file");
+        const fileLabel = document.getElementById("dash-file-label");
+        fileInput.addEventListener("change", () => {
+            fileLabel.textContent = fileInput.files[0] ? fileInput.files[0].name : "لم يتم اختيار ملف فيديو";
+        });
+
+        let flatSermons = [];
+
+        async function refreshDashboardData() {
+            const [sermonsRes, calRes, favRes] = await Promise.all([
+                fetch("/api/sermons"),
+                fetch("/api/calendar"),
+                fetch("/api/favorites")
+            ]);
+
+            const speakersList = sermonsRes.ok ? await sermonsRes.json() : [];
+            const calList = calRes.ok ? await calRes.json() : [];
+            const favList = favRes.ok ? await favRes.json() : [];
+
+            flatSermons = [];
+            speakersList.forEach((sp) => {
+                (sp.sermons || []).forEach((s) => {
+                    flatSermons.push({
+                        id: s.id,
+                        title: s.title,
+                        speaker: s.speaker || sp.name,
+                        hasMedia: Boolean(s.videoUrl || s.videoSrc || s.youtubeUrl || s.youtubeEmbed)
+                    });
+                });
+            });
+
+            document.getElementById("stat-sermons").textContent = flatSermons.length;
+            document.getElementById("stat-speakers").textContent = speakersList.length;
+            document.getElementById("stat-calendar").textContent = calList.length;
+            document.getElementById("stat-favorites").textContent = favList.length;
+
+            renderSermonsTable(flatSermons);
+            renderCalendarTable(calList);
+            renderFavoritesTable(favList);
+        }
+
+        function renderSermonsTable(list) {
+            const tbody = document.getElementById("dash-sermons-tbody");
+            tbody.innerHTML = "";
+            list.forEach((s) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${s.title}</td>
+                    <td>${s.speaker}</td>
+                    <td>${s.hasMedia ? "فيديو/يوتيوب" : "عظة"}</td>
+                    <td><button type="button" class="del-btn" data-id="${s.id}">حذف</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll(".del-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const id = btn.getAttribute("data-id");
+                    if (!confirm("تأكيد حذف هذه العظة؟")) return;
+                    const res = await fetch(`/api/sermons/${encodeURIComponent(id)}`, {
+                        method: "DELETE",
+                        headers: { "x-admin-key": getManaraAdminKey() }
+                    });
+                    if (res.ok) refreshDashboardData();
+                });
+            });
+        }
+
+        function renderCalendarTable(list) {
+            const tbody = document.getElementById("dash-calendar-tbody");
+            tbody.innerHTML = "";
+            list.forEach((ev) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${ev.month}</td>
+                    <td>${ev.date}</td>
+                    <td>${ev.title}</td>
+                    <td><button type="button" class="del-btn cal-del-btn" data-id="${ev.id}">حذف</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll(".cal-del-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const id = btn.getAttribute("data-id");
+                    if (!confirm("تأكيد حذف هذه المناسبة من التقويم؟")) return;
+                    const res = await fetch(`/api/calendar/${encodeURIComponent(id)}`, {
+                        method: "DELETE",
+                        headers: { "x-admin-key": getManaraAdminKey() }
+                    });
+                    if (res.ok) refreshDashboardData();
+                });
+            });
+        }
+
+        function renderFavoritesTable(list) {
+            const tbody = document.getElementById("dash-favorites-tbody");
+            tbody.innerHTML = "";
+            list.forEach((item) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${item.type}</td>
+                    <td>${item.title}</td>
+                    <td><a href="${item.link}" style="color:#ffe28a;">${item.link}</a></td>
+                    <td><button type="button" class="del-btn fav-del-btn" data-id="${item.id}">إزالة</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll(".fav-del-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const id = btn.getAttribute("data-id");
+                    const res = await fetch(`/api/favorites/${encodeURIComponent(id)}`, {
+                        method: "DELETE"
+                    });
+                    if (res.ok) refreshDashboardData();
+                });
+            });
+        }
+
+        document.getElementById("dash-search-sermons").addEventListener("input", (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const filtered = flatSermons.filter(
+                (s) => s.title.toLowerCase().includes(q) || s.speaker.toLowerCase().includes(q)
+            );
+            renderSermonsTable(filtered);
+        });
+
+        document.getElementById("dash-upload-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const msgEl = document.getElementById("dash-upload-msg");
+            const formData = new FormData();
+            formData.append("speaker", document.getElementById("dash-speaker").value.trim());
+            formData.append("title", document.getElementById("dash-title").value.trim());
+            formData.append("summary", document.getElementById("dash-summary").value.trim());
+            const yt = document.getElementById("dash-youtube").value.trim();
+            if (yt) formData.append("youtubeUrl", yt);
+            if (fileInput.files[0]) formData.append("video", fileInput.files[0]);
+
+            msgEl.textContent = "جاري الحفظ...";
+            const res = await fetch("/api/sermons/upload", {
+                method: "POST",
+                headers: { "x-admin-key": getManaraAdminKey() },
+                body: formData
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                msgEl.textContent = data.message || "تمت الإضافة بنجاح";
+                e.target.reset();
+                fileLabel.textContent = "لم يتم اختيار ملف فيديو";
+                refreshDashboardData();
+            } else {
+                msgEl.textContent = data.error || "حدث خطأ أثناء الحفظ";
+            }
+        });
+
+        document.getElementById("dash-calendar-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const msgEl = document.getElementById("dash-cal-msg");
+            const payload = {
+                month: document.getElementById("cal-month").value,
+                date: document.getElementById("cal-date").value.trim(),
+                title: document.getElementById("cal-title").value.trim(),
+                desc: document.getElementById("cal-desc").value.trim()
+            };
+
+            msgEl.textContent = "جاري إضافة المناسبة...";
+            const res = await fetch("/api/calendar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-admin-key": getManaraAdminKey()
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                msgEl.textContent = "تمت إضافة المناسبة وحفظها بنجاح";
+                e.target.reset();
+                refreshDashboardData();
+            } else {
+                msgEl.textContent = data.error || "تعذر إضافة المناسبة";
+            }
+        });
+
+        refreshDashboardData();
+    </script>
+</body>
+</html>

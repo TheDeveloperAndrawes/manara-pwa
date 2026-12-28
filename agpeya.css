@@ -1,0 +1,740 @@
+:root {
+    --ag-bg: #0c0904;
+    --ag-panel: #171209;
+    --ag-card: #211a0e;
+    --ag-gold: #d4af37;
+    --ag-gold-bright: #ffe28a;
+    --ag-gold-soft: rgba(212, 175, 55, 0.16);
+    --ag-text: #f9f3e3;
+    --ag-muted: #cbb782;
+    --ag-border: rgba(212, 175, 55, 0.38);
+    --ag-font-size: 1.08rem;
+}
+body.light-mode {
+    --ag-bg: #f6f1e4;
+    --ag-panel: #fffdf8;
+    --ag-card: #faf5e8;
+    --ag-gold: #9c7412;
+    --ag-gold-bright: #735306;
+    --ag-gold-soft: rgba(156, 116, 18, 0.14);
+    --ag-text: #1e180c;
+    --ag-muted: #5c4c26;
+    --ag-border: rgba(156, 116, 18, 0.32);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+body {
+    background: var(--ag-bg);
+    color: var(--ag-text);
+    margin: 0;
+    font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+}
+
+.ctrl-btn:disabled,
+.ctrl-btn.audio-locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: grayscale(40%);
+}
+
+/* =========================================
+   الهيدر واختيارات الساعة والمشغل الصوتي
+   ========================================= */
+.agpeya-page {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto 60px;
+    padding: 105px 16px 0;
+}
+
+.hour-banner {
+    border-radius: 16px;
+    border: 1px solid var(--ag-border);
+    background: linear-gradient(135deg, rgba(36, 28, 13, 0.96), rgba(17, 13, 6, 0.98));
+    padding: 20px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+body.light-mode .hour-banner {
+    background: linear-gradient(135deg, #fffaf0, #f4ebd4);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.hour-banner-info {
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+.hour-banner-info h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+    color: var(--ag-gold-bright);
+    line-height: 1.4;
+}
+
+.hour-banner-info p {
+    margin: 0;
+    color: var(--ag-muted);
+    font-size: clamp(0.9rem, 1.6vw, 0.98rem);
+    line-height: 1.65;
+}
+
+.hour-selectors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.ag-select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--ag-border);
+    background: var(--ag-panel);
+    color: var(--ag-gold-bright);
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ag-select:focus {
+    outline: none;
+    border-color: var(--ag-gold);
+}
+
+/* =========================================
+   تخطيط الصفحة والقائمة الجانبية ومنطقة القراءة
+   ========================================= */
+.ag-layout {
+    display: grid;
+    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.parts-sidebar {
+    background: var(--ag-panel);
+    border: 1px solid var(--ag-border);
+    border-radius: 14px;
+    padding: 12px;
+    position: sticky;
+    top: 105px;
+    max-height: calc(100vh - 125px);
+    overflow-y: auto;
+    min-width: 0;
+}
+
+.parts-sidebar-title {
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ag-border);
+    color: var(--ag-gold-bright);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.part-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.part-nav-btn {
+    text-align: right;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ag-text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+    overflow-wrap: break-word;
+}
+
+.part-nav-btn:hover {
+    background: var(--ag-gold-soft);
+    border-color: var(--ag-border);
+    color: var(--ag-gold-bright);
+}
+
+.part-nav-btn.active {
+    background: linear-gradient(135deg, #d4af37, #b58e1f);
+    color: #141007;
+    font-weight: 800;
+}
+
+.reader-column {
+    background: var(--ag-panel);
+    border: 1px solid var(--ag-border);
+    border-radius: 16px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.reader-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--ag-border);
+}
+
+.reader-search {
+    flex: 1 1 210px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--ag-border);
+    background: var(--ag-bg);
+    color: var(--ag-text);
+    font-family: inherit;
+    font-size: 0.92rem;
+}
+
+.ctrl-btn {
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--ag-border);
+    background: var(--ag-card);
+    color: var(--ag-gold-bright);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+.ctrl-btn:hover {
+    border-color: var(--ag-gold);
+    background: var(--ag-gold-soft);
+}
+
+.ctrl-btn.active-mode {
+    background: linear-gradient(135deg, #d4af37, #b58e1f);
+    color: #141007;
+    font-weight: 800;
+}
+
+.ctrl-select {
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--ag-border);
+    background: var(--ag-card);
+    color: var(--ag-gold-bright);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    max-width: 100%;
+}
+
+/* =========================================
+   تمييز القراءة الكاملة والصوت
+   ========================================= */
+.full-playing-active {
+    background: rgba(212, 175, 55, 0.22) !important;
+    border-color: #d4af37 !important;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35) !important;
+}
+
+.full-playing-completed .part-title,
+.full-playing-completed .prayer-item-title,
+.full-playing-completed h2,
+.full-playing-completed h3,
+.part-nav-btn.full-playing-completed,
+.full-title-completed {
+    color: #22c55e !important;
+    border-color: rgba(34, 197, 94, 0.45) !important;
+    background: transparent !important;
+}
+
+.audio-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--ag-border);
+    background: rgba(212, 175, 55, 0.05);
+}
+
+#agpeya-audio {
+    flex: 1 1 220px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
+    border-radius: 9px;
+    background: rgba(20, 14, 8, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    outline: none;
+    color: #22c55e;
+    accent-color: #d4af37;
+    filter: invert(0.92) hue-rotate(180deg) brightness(1.05) contrast(0.95);
+}
+
+/* =========================================
+   بطاقات الصلاة والتنقل والبحث
+   ========================================= */
+#reader-content {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.prayer-item-card {
+    background: var(--ag-card);
+    border: 1px solid var(--ag-border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+    font-size: var(--ag-font-size);
+    line-height: 2.05;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    overflow-wrap: break-word;
+}
+
+.prayer-item-card.focused-part {
+    border-color: var(--ag-gold);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.22);
+}
+
+.prayer-item-title {
+    margin: 0 0 12px;
+    color: var(--ag-gold-bright);
+    font-size: clamp(1.05rem, 2vw, 1.22rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--ag-border);
+}
+
+.prayer-item-body {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.step-pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+mark.ag-hit {
+    background: rgba(212, 175, 55, 0.35);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 3px;
+}
+
+/* =========================================
+   أنميشن التنقل ونافذة ختم الصلاة
+   ========================================= */
+.agpeya-part-animate,
+.agpeya-hour-animate {
+    animation: none !important;
+}
+
+@keyframes agpeyaStepSlide {
+    0% {
+        opacity: 0.25;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.agpeya-step-animate {
+    animation: agpeyaStepSlide 0.26s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+
+@keyframes prayerSealSmoothIn {
+    0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes prayerSealSmoothOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+}
+
+#prayer-seal-backdrop {
+    display: none !important;
+}
+
+#prayer-seal-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(5, 4, 2, 0.82);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.24s ease;
+}
+
+#prayer-seal-modal.is-open {
+    display: flex;
+    opacity: 1;
+}
+
+#prayer-seal-modal.is-closing {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body:not(.seal-modal-active) #prayer-encouragement-box {
+    display: none !important;
+}
+
+#prayer-seal-modal #prayer-encouragement-box {
+    display: flex;
+    position: relative;
+    width: min(680px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    margin: 0 auto;
+    padding: 28px 24px 66px;
+    border-radius: 18px;
+    border: 2px solid rgba(212, 175, 55, 0.9);
+    background:
+        radial-gradient(circle at 50% 10%, rgba(16, 12, 6, 0.9) 0%, rgba(16, 12, 6, 0.62) 52%, rgba(14, 10, 5, 0.84) 100%),
+        url("seal-church-bg.jpg") center / cover no-repeat;
+    box-shadow:
+        0 0 0 2px rgba(8, 7, 5, 0.95),
+        0 0 0 3px rgba(212, 175, 55, 0.3),
+        0 24px 54px rgba(0, 0, 0, 0.82),
+        inset 0 0 0 1px rgba(255, 224, 130, 0.24);
+    color: #fff6dc;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+}
+
+#prayer-seal-modal.is-open #prayer-encouragement-box {
+    animation: prayerSealSmoothIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+#prayer-seal-modal.is-closing #prayer-encouragement-box {
+    animation: prayerSealSmoothOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+    will-change: transform, opacity;
+}
+
+#prayer-encouragement-box > * {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+}
+
+#prayer-encouragement-box .seal-check-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, rgba(255, 216, 107, 0.28), rgba(16, 12, 6, 0.85));
+    border: 1.5px solid rgba(255, 216, 107, 0.85);
+    color: #ffe38f;
+    font-size: 1.35rem;
+    box-shadow: 0 0 22px rgba(212, 175, 55, 0.32);
+    flex-shrink: 0;
+}
+
+#prayer-encouragement-text {
+    max-width: 640px;
+    margin: 0 auto;
+    font-size: clamp(0.96rem, 2vw, 1.15rem);
+    font-weight: 500;
+    line-height: 1.8;
+    color: #fff3d1;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+#prayer-encouragement-verse {
+    position: relative;
+    max-width: 640px;
+    width: 100%;
+    margin: 2px auto 0;
+    padding: 12px 16px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: clamp(0.92rem, 1.8vw, 1.04rem);
+    line-height: 1.85;
+    color: #fffaf0;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+#prayer-encouragement-verse .verse-ref {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: rgba(16, 12, 6, 0.65);
+    font-size: 0.84rem;
+    color: #ffd86b;
+}
+
+#prayer-encouragement-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+#prayer-seal-close-btn {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    right: auto;
+    top: auto;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.8);
+    background: rgba(14, 11, 6, 0.95);
+    color: #ffd86b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+#prayer-seal-close-btn:hover {
+    background: rgba(212, 175, 55, 0.25);
+    border-color: #ffe28a;
+    transform: translateX(-50%) scale(1.08);
+}
+
+/* =========================================
+   التجاوب مع التابلت والموبايل
+   ========================================= */
+@media (max-width: 900px) {
+    .agpeya-page {
+        padding: 84px 12px 36px;
+        margin-bottom: 40px;
+    }
+
+    .ag-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .parts-sidebar {
+        position: static;
+        top: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 10px;
+    }
+
+    .part-nav-list {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .part-nav-btn {
+        width: auto;
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+
+    .reader-column {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 576px) {
+    .agpeya-page {
+        padding: 76px 10px 32px;
+    }
+
+    .hour-banner {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .hour-banner .fav-add-btn {
+        width: 100%;
+    }
+
+    .hour-selectors {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .ag-select,
+    .reader-search,
+    .ctrl-select,
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    .reader-controls .ctrl-btn,
+    .audio-controls-bar .ctrl-btn,
+    .step-pager .ctrl-btn {
+        flex: 1 1 calc(50% - 4px);
+        font-size: 0.84rem;
+        padding: 9px 10px;
+    }
+
+    .prayer-item-card {
+        padding: 14px;
+        line-height: 1.9;
+    }
+
+    #prayer-seal-modal #prayer-encouragement-box {
+        padding: 22px 14px 62px;
+        gap: 11px;
+    }
+
+    #prayer-encouragement-actions .ctrl-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 10px;
+        padding: 10px 8px;
+    }
+
+    nav .into img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+    }
+
+    nav b {
+        width: 100%;
+        text-align: center;
+        font-size: 0.92rem;
+        line-height: 1.4;
+    }
+
+    nav a,
+    nav .dropdown .dropbtn,
+    nav .out button {
+        font-size: 0.8rem;
+        padding: 6px 9px;
+    }
+
+    .step-pager .ctrl-btn {
+        padding: 9px 10px;
+        font-size: 0.86rem;
+    }
+}
+
+
+/* =========================================
+   الوضع الفاتح: نفس ألوان تشغيل الصلاة الكاملة
+   (الـ ID هنا عشان يغلب قواعد !important اللي في home.css)
+   ========================================= */
+body.light-mode #part-nav-list .part-nav-btn.full-playing-completed {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #166534 !important;
+}
+body.light-mode #part-nav-list .part-nav-btn.full-playing-active,
+body.light-mode #reader-content .prayer-item-card.full-playing-active {
+    background: #ffedb0 !important;
+    border-color: #a17a12 !important;
+    box-shadow: 0 0 0 2px rgba(161, 122, 18, 0.45) !important;
+    color: #1f1b14 !important;
+}
+body.light-mode #reader-content .full-title-completed {
+    color: #166534 !important;
+    border-bottom-color: #16a34a !important;
+}
+body.light-mode .reader-controls .ctrl-btn.active-mode,
+body.light-mode .audio-controls-bar .ctrl-btn.active-mode {
+    background: #d4af37 !important;
+    color: #161209 !important;
+}
+
+/* اسم البند الشغال يبقى مقروء في الداكن */
+body:not(.light-mode) .part-nav-btn.full-playing-active {
+    color: var(--ag-gold-bright);
+}

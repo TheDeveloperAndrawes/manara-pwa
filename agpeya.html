@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <title>الأجبية المقدسة | منارة الكنيسة</title>
+    <link rel="stylesheet" href="agpeya.css">
+ 
+</head>
+<body>
+    <nav>
+        <div class="into">
+            <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
+        </div>
+
+        <b>منـارة الكـنيسـة | للـخدمـات الكـنيـسيـة</b>
+
+        <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+        <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
+        <a href="favorites.html"><i class="fa-solid fa-bookmark"></i> المفضلة</a>
+        <a href="dashboard.html" class="admin-only"><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a>
+        <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
+
+        <div class="dropdown">
+            <button class="dropbtn">
+                <h5><i class="fa-solid fa-gear"></i> الوضع</h5>
+            </button>
+            <div class="dropdown-content">
+                <a href="#" id="dark-mode"><i class="fa-solid fa-moon"></i> الداكن</a>
+                <a href="#" id="light-mode"><i class="fa-solid fa-sun"></i> الفاتح</a>
+            </div>
+        </div>
+
+        <div class="out">
+            <a href="log in.html"><button><b>تسجيل الخروج</b></button></a>
+        </div>
+    </nav>
+
+    <main class="agpeya-page">
+        <section class="hour-banner" id="hour-banner">
+            <div class="hour-banner-info">
+                <h1 id="banner-hour-title">صَلاَةُ بَاكِرٍ</h1>
+                <p id="banner-hour-desc">رَتَّبَتِ الكَنِيسَةُ هَذِهِ الصَّلاَةَ تِذْكَاراً لِلسَّاعَةِ الَّتِي قَامَ فِيهَا السَّيِّدُ المَسِيحُ مِنْ بَيْنِ الأَمْوَاتِ.</p>
+            </div>
+            <button type="button" class="ctrl-btn fav-add-btn" id="fav-agpeya-btn" data-type="الأجبية" data-title="صلاة باكر — الأجبية" data-link="agpeya.html">
+                <i class="fa-regular fa-bookmark"></i> حفظ في المفضلة
+            </button>
+        </section>
+
+        <div class="hour-selectors">
+            <select id="hour-select" class="ag-select" aria-label="اختر الساعة أو الصلاة"></select>
+            <select id="part-select" class="ag-select" aria-label="اختر المزمور أو الجزء داخل الصلاة"></select>
+        </div>
+   
+        <div class="ag-layout">
+            <aside class="parts-sidebar">
+                <h2 class="parts-sidebar-title">
+                    <span>محتويات الصلاة</span>
+                    <span id="parts-count-badge"></span>
+                </h2>
+                <div class="part-nav-list" id="part-nav-list"></div>
+            </aside>
+
+            <section class="reader-column">
+                
+
+<div class="reader-controls">
+                    <input type="text" id="part-search" class="reader-search" placeholder="ابحث في المزامير أو القطع أو التحليل...">
+                    <button type="button" class="ctrl-btn active-mode" id="view-single-btn">بند ببند</button>
+                    <button type="button" class="ctrl-btn" id="view-all-btn">عرض الصلاة كاملة</button>
+                    <button type="button" class="ctrl-btn" id="font-up-btn"><i class="fa-solid fa-plus"></i> خط</button>
+                    <button type="button" class="ctrl-btn" id="font-down-btn"><i class="fa-solid fa-minus"></i> خط</button>
+                </div>
+
+                <div class="audio-controls-bar">
+                    <button type="button" class="ctrl-btn" id="tts-play-btn" aria-label="تشغيل أو إيقاف مؤقت">
+                        <i class="fa-solid fa-play"></i> تشغيل
+                    </button>
+                    <button type="button" class="ctrl-btn" id="play-full-prayer-btn"> 
+                        <i class="fa-solid fa-layer-group"></i> تشغيل الصلاة كاملة
+                    </button>
+                  <button type="button" class="ctrl-btn" id="restart-full-prayer-btn">
+    <i class="fa-solid fa-rotate-left"></i> إعادة تشغيل الصلاة الكاملة
+</button>
+                    <button type="button" class="ctrl-btn" id="tts-stop-btn" aria-label="إيقاف الصوت">
+                        <i class="fa-solid fa-stop"></i> إيقاف
+                    </button>
+                    <audio id="agpeya-audio" controls preload="metadata"></audio>
+                </div>
+
+                <div id="reader-content"></div>
+                
+                <div class="step-pager" id="step-pager">
+                    <button type="button" class="ctrl-btn" id="prev-part-btn"><i class="fa-solid fa-arrow-right"></i> البند السابق</button>
+                    <button type="button" class="ctrl-btn" id="next-part-btn">البند التالي <i class="fa-solid fa-arrow-left"></i></button>
+                </div>
+                
+                
+
+                
+            </section>
+            
+        </div>
+        
+    </main>
+
+    <script src="auth-session.js"></script>
+    <script src="favorites.js"></script>
+    <script src="agpeya.js"></script>
+</body>
+</html>
