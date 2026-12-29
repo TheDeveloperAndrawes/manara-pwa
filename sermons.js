@@ -1,3 +1,52 @@
+const API_BASE_URL = (
+    window.MANARA_API_URL ||
+    "https://manara-elkenisa-api.vercel.app"
+).replace(/\/+$/, "");
+
+function apiUrl(path) {
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    return `${API_BASE_URL}${cleanPath}`;
+}
+
+const FALLBACK_SERMONS = [
+    {
+        id: "fallback-_0FYZNCAhfc",
+        speaker: "أبونا داود لمعي",
+        title: "أزاي أعيش رايق - في الهدوء والطمأنينة تكون قوتكم",
+        summary: "عظة عن السلام الداخلي والتسليم لله وسط ضغوط الحياة اليومية.",
+        date: "٢٠٢٦",
+        duration: "٣٣ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=_0FYZNCAhfc"
+    },
+    {
+        id: "fallback-De4rqxM_dbk",
+        speaker: "أبونا بولس جورج",
+        title: "عظة نهاية السنة متدخلش سنة جديدة من غيرها",
+        summary: "رسالة روحية مع الشباب حول التوبة وبداية سنة جديدة مع المسيح.",
+        date: "٢٠٢٦",
+        duration: "٥٩ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=De4rqxM_dbk"
+    },
+    {
+        id: "fallback-4yqrewBx85M",
+        speaker: "البابا شنودة الثالث",
+        title: "مش لازم تعرف كل الإجابات… اتعلّم تسلّم لربنا",
+        summary: "تأمل في الثقة بتدبير الله وحياة التسليم عندما لا تتضح كل التفاصيل.",
+        date: "٢٠٢٦",
+        duration: "٤٤ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=4yqrewBx85M"
+    },
+    {
+        id: "fallback-Jc9EJA1oKqQ",
+        speaker: "أبونا إسحاق صبري",
+        title: "الجروح المخفية",
+        summary: "قراءة نفسية وروحية في التعامل مع الآلام والخبرات الداخلية غير الظاهرة.",
+        date: "٢٠٢٢",
+        duration: "١١ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=Jc9EJA1oKqQ"
+    }
+];
+
 const speakerSelect = document.getElementById("speaker-select");
 const sermonSelect = document.getElementById("sermon-select");
 const sermonDetailsBox =
@@ -16,6 +65,26 @@ const ADMIN_SECRET_KEY = typeof getManaraAdminKey === "function"
     : "manara2026";
 
 let allSermons = [];
+
+function escapeHtml(text) {
+    return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function escapeAttr(text) {
+    return escapeHtml(text).replace(/`/g, "&#96;");
+}
+
+function extractYoutubeId(url) {
+    const match = String(url || "").match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+    );
+    return match ? match[1].toLowerCase() : "";
+}
 
 function checkAdminMode() {
     try {
@@ -95,15 +164,44 @@ function normalizeSermon(item, idx = 0) {
         ""
     ).toString().trim();
 
+    const rawId = src.id || `sermon-${idx + 1}`;
+    const isFallback = Boolean(src.isFallback || String(rawId).startsWith("fallback-"));
+
     return {
-        id: src.id || `sermon-${idx + 1}`,
+        id: String(rawId),
         speaker,
         title,
         summary: cleanSummary,
         date,
         duration,
-        videoUrl
+        videoUrl,
+        isFallback
     };
+}
+
+function mergeWithFallback(serverSermons) {
+    const merged = [...serverSermons];
+    const seenKeys = new Set(
+        serverSermons.map(s => {
+            const ytId = extractYoutubeId(s.videoUrl);
+            return ytId ? `yt:${ytId}` : `title:${s.title.toLowerCase()}|${s.speaker.toLowerCase()}`;
+        })
+    );
+
+    FALLBACK_SERMONS.forEach((fb, idx) => {
+        const normalizedFb = normalizeSermon({ ...fb, isFallback: true }, serverSermons.length + idx);
+        const ytId = extractYoutubeId(normalizedFb.videoUrl);
+        const key = ytId
+            ? `yt:${ytId}`
+            : `title:${normalizedFb.title.toLowerCase()}|${normalizedFb.speaker.toLowerCase()}`;
+
+        if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            merged.push(normalizedFb);
+        }
+    });
+
+    return merged;
 }
 
 function applyAdminVisibility() {
@@ -127,8 +225,8 @@ async function loadSermons() {
     }
 
     try {
-        const res = await fetch("/api/sermons");
-        if (!res.ok) throw new Error("فشل تحميل العظات");
+        const res = await fetch(apiUrl("/api/sermons"));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const rawData = await res.json();
         const rawList = Array.isArray(rawData)
@@ -151,15 +249,23 @@ async function loadSermons() {
             }
         });
 
-        allSermons = flatList.map((item, idx) => normalizeSermon(item, idx));
+        const normalizedServer = flatList.map((item, idx) => normalizeSermon(item, idx));
+        allSermons = mergeWithFallback(normalizedServer);
 
         populateSpeakers();
         populateSermonTitles(speakerSelect ? speakerSelect.value : "all");
         renderSermonsList(allSermons);
     } catch (err) {
-        console.error("خطأ في تحميل العظات:", err);
-        if (sermonsListBox) {
-            sermonsListBox.innerHTML = "<p>تعذر تحميل العظات من السيرفر حالياً.</p>";
+        console.error("خطأ في تحميل العظات (تفعيل الوضع الاحتياطي):", err);
+        allSermons = FALLBACK_SERMONS.map((item, idx) => normalizeSermon({ ...item, isFallback: true }, idx));
+        populateSpeakers();
+        populateSermonTitles(speakerSelect ? speakerSelect.value : "all");
+        renderSermonsList(allSermons);
+        if (sermonDetailsBox && (!sermonSelect || !sermonSelect.value)) {
+            sermonDetailsBox.insertAdjacentHTML(
+                "afterbegin",
+                "<p>تعذر الاتصال بالسيرفر حالياً؛ يتم عرض عظات احتياطية.</p>"
+            );
         }
     }
 }
@@ -216,12 +322,18 @@ async function deleteSermonById(sermonId) {
     }
 
     const sermon = allSermons.find(s => s.id === sermonId);
-    const label = sermon ? `"${sermon.title}"` : "هذه العظة";
-    const confirmed = window.confirm(`هل أنت متأكد من حذف ${label} نهائياً؟`);
+    if (!sermon) return;
+
+    if (sermon.isFallback) {
+        alert("هذه عظة احتياطية مدمجة في الكود ولا يمكن حذفها من السيرفر.");
+        return;
+    }
+
+    const confirmed = window.confirm(`هل أنت متأكد من حذف "${sermon.title}" نهائياً؟`);
     if (!confirmed) return;
 
     try {
-        const res = await fetch(`/api/sermons/${encodeURIComponent(sermonId)}`, {
+        const res = await fetch(apiUrl(`/api/sermons/${encodeURIComponent(sermonId)}`), {
             method: "DELETE",
             headers: {
                 "x-admin-key": getActiveAdminKey()
@@ -248,21 +360,21 @@ function renderSermonDetails(sermon) {
         ? getVideoEmbedHtml(sermon.videoUrl)
         : "";
 
-    const adminDeleteBtn = isAdminMode
-        ? `<button type="button" class="delete-sermon-btn" data-delete-id="${sermon.id}" style="background:#8b1e1e;color:#fff;border:1px solid #d9534f;padding:8px 14px;border-radius:8px;cursor:pointer;">
+    const adminDeleteBtn = isAdminMode && !sermon.isFallback
+        ? `<button type="button" class="delete-sermon-btn" data-delete-id="${escapeAttr(sermon.id)}" style="background:#8b1e1e;color:#fff;border:1px solid #d9534f;padding:8px 14px;border-radius:8px;cursor:pointer;">
                <i class="fa-solid fa-trash"></i> حذف العظة
            </button>`
         : "";
 
     sermonDetailsBox.innerHTML = `
         <div class="sermon-featured-card">
-            <span class="sermon-speaker"><i class="fa-solid fa-user-tie"></i> ${sermon.speaker}</span>
-            <h2>${sermon.title}</h2>
-            <p class="sermon-meta"><i class="fa-regular fa-clock"></i> ${sermon.duration} • <i class="fa-regular fa-calendar"></i> ${sermon.date}</p>
+            <span class="sermon-speaker"><i class="fa-solid fa-user-tie"></i> ${escapeHtml(sermon.speaker)}</span>
+            <h2>${escapeHtml(sermon.title)}</h2>
+            <p class="sermon-meta"><i class="fa-regular fa-clock"></i> ${escapeHtml(sermon.duration)} • <i class="fa-regular fa-calendar"></i> ${escapeHtml(sermon.date)}</p>
             ${videoHtml}
-            <p class="sermon-summary">${sermon.summary}</p>
+            <p class="sermon-summary">${escapeHtml(sermon.summary)}</p>
             <div class="sermon-actions">
-                <button type="button" class="fav-add-btn save-sermon-btn" data-type="عظة" data-title="${favTitle}" data-link="sermons.html">
+                <button type="button" class="fav-add-btn save-sermon-btn" data-type="عظة" data-title="${escapeAttr(favTitle)}" data-link="sermons.html">
                     <i class="fa-regular fa-bookmark"></i> حفظ العظة
                 </button>
                 ${adminDeleteBtn}
@@ -293,8 +405,8 @@ function renderSermonsList(list) {
 
     list.forEach(sermon => {
         const favTitle = `${sermon.title} — ${sermon.speaker}`;
-        const adminDeleteBtn = isAdminMode
-            ? `<button type="button" class="delete-sermon-btn" data-delete-id="${sermon.id}" style="background:#8b1e1e;color:#fff;border:1px solid #d9534f;padding:6px 12px;border-radius:8px;cursor:pointer;">
+        const adminDeleteBtn = isAdminMode && !sermon.isFallback
+            ? `<button type="button" class="delete-sermon-btn" data-delete-id="${escapeAttr(sermon.id)}" style="background:#8b1e1e;color:#fff;border:1px solid #d9534f;padding:6px 12px;border-radius:8px;cursor:pointer;">
                    <i class="fa-solid fa-trash"></i> حذف
                </button>`
             : "";
@@ -302,14 +414,14 @@ function renderSermonsList(list) {
         const card = document.createElement("div");
         card.className = "sermon-card";
         card.innerHTML = `
-            <span class="sermon-speaker">${sermon.speaker}</span>
-            <h3>${sermon.title}</h3>
-            <p>${sermon.summary}</p>
+            <span class="sermon-speaker">${escapeHtml(sermon.speaker)}</span>
+            <h3>${escapeHtml(sermon.title)}</h3>
+            <p>${escapeHtml(sermon.summary)}</p>
             <div class="sermon-card-actions">
-                <button type="button" class="select-sermon-btn" data-id="${sermon.id}">
+                <button type="button" class="select-sermon-btn" data-id="${escapeAttr(sermon.id)}">
                     <i class="fa-solid fa-book-open"></i> عرض العظة
                 </button>
-                <button type="button" class="fav-add-btn save-sermon-btn" data-type="عظة" data-title="${favTitle}" data-link="sermons.html">
+                <button type="button" class="fav-add-btn save-sermon-btn" data-type="عظة" data-title="${escapeAttr(favTitle)}" data-link="sermons.html">
                     <i class="fa-regular fa-bookmark"></i> حفظ العظة
                 </button>
                 ${adminDeleteBtn}
@@ -386,7 +498,7 @@ if (addSermonForm) {
             youtubeUrl: youtubeInput ? youtubeInput.value.trim() : ""
         };
 
-        const res = await fetch("/api/sermons", {
+        const res = await fetch(apiUrl("/api/sermons"), {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -410,15 +522,16 @@ function getVideoEmbedHtml(videoUrl) {
         return `<p class="no-video-note"><i class="fa-solid fa-film"></i> لا يوجد فيديو مرفق بهذه العظة حالياً.</p>`;
     }
 
-    const ytMatch = videoUrl.match(
+    const ytMatch = String(videoUrl).match(
         /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
     );
 
     if (ytMatch && ytMatch[1]) {
+        const embedId = escapeAttr(ytMatch[1]);
         return `
             <div class="sermon-video-wrapper">
                 <iframe
-                    src="https://www.youtube.com/embed/${ytMatch[1]}"
+                    src="https://www.youtube.com/embed/${embedId}"
                     title="مشغل العظة"
                     frameborder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -428,9 +541,10 @@ function getVideoEmbedHtml(videoUrl) {
         `;
     }
 
+    const safeVideoUrl = escapeAttr(videoUrl);
     return `
         <div class="sermon-video-wrapper">
-            <video controls preload="metadata" playsinline src="${videoUrl}">
+            <video controls preload="metadata" playsinline src="${safeVideoUrl}">
                 متصفحك لا يدعم تشغيل الفيديو المباشر.
             </video>
         </div>
@@ -479,7 +593,7 @@ if (uploadVideoForm) {
         if (uploadStatusEl) uploadStatusEl.textContent = "جاري الحفظ إلى السيرفر...";
 
         try {
-            const res = await fetch("/api/sermons/upload", {
+            const res = await fetch(apiUrl("/api/sermons/upload"), {
                 method: "POST",
                 headers: {
                     "x-admin-key": getActiveAdminKey()

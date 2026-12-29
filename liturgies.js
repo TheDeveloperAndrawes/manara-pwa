@@ -2,25 +2,41 @@ const LITURGIES_DATA = {
   basilian: {
     title: "القداس الباسيلي",
     subtitle: "القداس المعتاد في معظم أيام السنة والآحاد والأصوام",
-    audioUrl: "القداس الباسيلي ...القس بقطر نسيم.mp3",
+    audioCandidates: [
+      "basilian.mp3",
+      "audio/basilian.mp3",
+      "القداس الباسيلي ...القس بقطر نسيم.mp3",
+      "audio/القداس الباسيلي ...القس بقطر نسيم.mp3"
+    ],
     videoUrl: "https://www.youtube.com/watch?v=mIXcpP-HEgE&t=1s"
   },
   gregorian: {
     title: "القداس الغريغوري",
     subtitle: "يُصلّى غالباً في المناسبات والأعياد السيدية الكبرى",
-    audioUrl: "القداس الغريغوري ... القس بقطر نسيم.mp3",
+    audioCandidates: [
+      "gregorian.mp3",
+      "audio/gregorian.mp3",
+      "القداس الغريغوري ... القس بقطر نسيم.mp3",
+      "audio/القداس الغريغوري ... القس بقطر نسيم.mp3"
+    ],
     videoUrl: "https://www.youtube.com/watch?v=ZLDW0BCqRZI"
   },
   cyril: {
     title: "القداس الكيرلسي",
     subtitle: "القداس القديم للقديس كيرلس عمود الدين",
-    audioUrl: "القداس الكيرلسى - ابونا ديسقورس فايق",
+    audioCandidates: [
+      "cyril.mp3",
+      "audio/cyril.mp3",
+      "القداس الكيرلسى - ابونا ديسقورس فايق.mp3",
+      "audio/القداس الكيرلسى - ابونا ديسقورس فايق.mp3"
+    ],
     videoUrl: "https://www.youtube.com/watch?v=ucZJtcivbOo&t=2s"
   }
 };
 
 let currentLiturgyKey = "basilian";
 let currentMediaMode = "both";
+let audioFallbackToken = 0;
 
 const tabsEl = document.getElementById("liturgy-tabs");
 const modesEl = document.getElementById("media-modes");
@@ -45,18 +61,16 @@ function getYoutubeEmbedUrl(url) {
   return id ? `https://www.youtube.com/embed/${id}` : "";
 }
 
-async function isLocalAudioAvailable(url) {
-  if (!url || /youtube\.com|youtu\.be/i.test(url)) return false;
-  try {
-    const res = await fetch(url, { method: "HEAD" });
-    return res.ok && (res.headers.get("content-type") || "").toLowerCase().includes("audio");
-  } catch {
-    return false;
-  }
+function toSafeUrl(path) {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return encodeURI(String(path).replace(/^\/+/, ""));
 }
 
 function resetAudioPlayers() {
   if (audioEl) {
+    audioEl.onerror = null;
+    audioEl.oncanplay = null;
     audioEl.pause();
     audioEl.removeAttribute("src");
     audioEl.load();
@@ -70,7 +84,70 @@ function resetAudioPlayers() {
   }
 }
 
-async function renderMedia() {
+function loadAudioWithFallback(liturgy) {
+  if (!audioEl || !audioStatusEl) return;
+
+  resetAudioPlayers();
+  const token = ++audioFallbackToken;
+
+  const candidates = Array.isArray(liturgy.audioCandidates)
+    ? liturgy.audioCandidates.filter(Boolean)
+    : [];
+
+  const youtubeCandidate =
+    candidates.find((item) => /youtube\.com|youtu\.be/i.test(item)) ||
+    liturgy.videoUrl ||
+    "";
+  const localCandidates = candidates.filter((item) => !/youtube\.com|youtu\.be/i.test(item));
+
+  let index = 0;
+
+  function tryNextLocalSource() {
+    if (token !== audioFallbackToken) return;
+
+    if (index >= localCandidates.length) {
+      audioEl.pause();
+      audioEl.removeAttribute("src");
+      audioEl.style.display = "none";
+
+      const embedUrl = getYoutubeEmbedUrl(youtubeCandidate);
+      if (embedUrl && ytAudioWrapperEl && ytAudioFrameEl) {
+        ytAudioWrapperEl.style.display = "block";
+        ytAudioFrameEl.src = `${embedUrl}?rel=0&modestbranding=1`;
+        audioStatusEl.textContent = `تشغيل صوت ${liturgy.title} (من يوتيوب)`;
+        return;
+      }
+
+      audioStatusEl.textContent = `تعذر العثور على ملف الصوت الخاص بـ ${liturgy.title} على السيرفر.`;
+      return;
+    }
+
+    const candidate = localCandidates[index++];
+    const safeSrc = toSafeUrl(candidate);
+
+    audioEl.style.display = "block";
+    audioEl.preload = "metadata";
+    audioStatusEl.textContent = `جاري تجهيز صوت ${liturgy.title}...`;
+
+    audioEl.oncanplay = () => {
+      if (token !== audioFallbackToken) return;
+      audioStatusEl.textContent = `تشغيل صوت ${liturgy.title} (ملف صوتي)`;
+    };
+
+    audioEl.onerror = () => {
+      if (token !== audioFallbackToken) return;
+      console.warn("Audio candidate failed:", candidate);
+      tryNextLocalSource();
+    };
+
+    audioEl.src = safeSrc;
+    audioEl.load();
+  }
+
+  tryNextLocalSource();
+}
+
+function renderMedia() {
   const liturgy = LITURGIES_DATA[currentLiturgyKey];
   if (!liturgy) return;
 
@@ -85,33 +162,19 @@ async function renderMedia() {
     mediaStageEl.classList.toggle("single-column", (showAudio && !showVideo) || (!showAudio && showVideo));
   }
 
-  // 1. إدارة الصوت (ملف صوتي فقط بدون تكرار فيديو يوتيوب)
-  resetAudioPlayers();
-  if (showAudio && audioStatusEl) {
-    const hasLocalAudio = await isLocalAudioAvailable(liturgy.audioUrl);
-    if (hasLocalAudio && audioEl) {
-      audioEl.style.display = "block";
-      audioEl.src = liturgy.audioUrl;
-      audioStatusEl.textContent = `تشغيل صوت ${liturgy.title} (ملف صوتي)`;
-    } else if (/youtube\.com|youtu\.be/i.test(liturgy.audioUrl) && getYoutubeEmbedUrl(liturgy.audioUrl)) {
-      const audioEmbed = getYoutubeEmbedUrl(liturgy.audioUrl);
-      if (ytAudioWrapperEl && ytAudioFrameEl) {
-        ytAudioWrapperEl.style.display = "block";
-        ytAudioFrameEl.src = `${audioEmbed}?rel=0&modestbranding=1`;
-      }
-      audioStatusEl.textContent = `تشغيل صوت ${liturgy.title}`;
-    } else {
-      audioStatusEl.textContent = "أضف ملف الصوت (.mp3) في audioUrl داخل LITURGIES_DATA لتشغيل الصوت مباشرة.";
-    }
+  if (showAudio) {
+    loadAudioWithFallback(liturgy);
+  } else {
+    audioFallbackToken += 1;
+    resetAudioPlayers();
   }
 
-  // 2. إدارة الفيديو
   if (showVideo && videoWrapperEl && videoStatusEl) {
     if (ytEmbed) {
       videoWrapperEl.innerHTML = `<iframe src="${ytEmbed}?rel=0" title="فيديو ${liturgy.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
       videoStatusEl.textContent = `فيديو ${liturgy.title}`;
     } else if (liturgy.videoUrl) {
-      videoWrapperEl.innerHTML = `<video controls preload="none" src="${liturgy.videoUrl}"></video>`;
+      videoWrapperEl.innerHTML = `<video controls preload="none" src="${toSafeUrl(liturgy.videoUrl)}"></video>`;
       videoStatusEl.textContent = `فيديو ${liturgy.title}`;
     } else {
       videoWrapperEl.innerHTML = `<div class="empty-media">أضف رابط الفيديو في LITURGIES_DATA لعرضه هنا</div>`;
