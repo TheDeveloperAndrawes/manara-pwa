@@ -1,7 +1,6 @@
 const CACHE = "manara-v5";
 const AUDIO = "manara-audio-v3";
 
-// الملفات الأساسية المؤكدة لتسريع التحميل والعمل Offline
 const CORE_ASSETS = [
   "/login.html",
   "/home.html",
@@ -15,8 +14,7 @@ const CORE_ASSETS = [
   "/katamaros.html",
   "/kholagy.html",
   "/liturgies.html",
-  "/sermons.html",
-  "/sermons.js",
+  "/games.html",
   "/synaxarium.html",
   "/coptic-hymns.html",
   "/about-dev.html",
@@ -30,7 +28,6 @@ const CORE_ASSETS = [
   "/hymns-songs.css",
   "/katamaros.css",
   "/liturgies.css",
-  "/sermons.css",
   "/synaxarium.css",
   "/coptic-hymns.css",
   "/about-dev.css",
@@ -47,12 +44,8 @@ const CORE_ASSETS = [
   "/icons/icon-512.png"
 ];
 
-function isAgpeyaRequest(url) {
-  return (
-    url.pathname.includes("agpeya") ||
-    url.pathname.includes("audio-manifest") ||
-    url.pathname.startsWith("/api/agpeya")
-  );
+function isOnlineOnlyPage(url) {
+  return url.origin !== self.location.origin || url.pathname === "/sermons.html";
 }
 
 async function precacheAudioManifest(audioCache) {
@@ -75,16 +68,23 @@ async function precacheAudioManifest(audioCache) {
 
     collect(data);
 
-    await Promise.allSettled(
-      [...urls].map(async (u) => {
-        try {
+    for (let i = 0; i < urls.size; i += 3) {
+      const batch = [...urls].slice(i, i + 3);
+      await Promise.allSettled(
+        batch.map(async (u) => {
           const r = await fetch(u);
           if (r && r.ok) await audioCache.put(u, r);
-        } catch (_) {}
-      })
-    );
+        })
+      );
+    }
   } catch (_) {}
 }
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -147,14 +147,10 @@ async function handleAudio(req, event) {
   }
 
   const rangeHeader = req.headers.get("range");
-  if (!rangeHeader) {
-    return cached;
-  }
+  if (!rangeHeader) return cached;
 
   const match = /bytes=(\d+)-(\d*)/.exec(rangeHeader);
-  if (!match) {
-    return cached;
-  }
+  if (!match) return cached;
 
   const blob = await cached.blob();
   const start = Number(match[1]);
@@ -184,19 +180,30 @@ self.addEventListener("fetch", (event) => {
 
   if (req.method !== "GET" || !url.protocol.startsWith("http")) return;
 
-  // تجنب كاش ملف الـ Service Worker نفسه
   if (url.pathname === "/sw.js") {
     event.respondWith(fetch(req, { cache: "no-store" }));
     return;
   }
 
-  // ملفات الصوت MP3 أو مسارات الأجبية الصوتية
+  // العظات والروابط الخارجية: تتطلب اتصال بالإنترنت
+  if (isOnlineOnlyPage(url)) {
+    event.respondWith(
+      fetch(req).catch(
+        () =>
+          new Response(
+            "هذا القسم يحتاج إلى اتصال بالإنترنت.",
+            { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+          )
+      )
+    );
+    return;
+  }
+
   if (url.pathname.endsWith(".mp3") || url.pathname.includes("/audio/")) {
     event.respondWith(handleAudio(req, event));
     return;
   }
 
-  // طلبات API الخاصة بالأجبية فقط: Network First مع Cache Fallback
   if (url.pathname.startsWith("/api/agpeya")) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
@@ -223,31 +230,40 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // باقي الـ API
   if (url.pathname.startsWith("/api/")) return;
 
-  // Network First مع حفظ نسخة محدثة في الكاش والرجوع للكاش عند انقطاع النت
+  // باقي الصفحات والألعاب: Cache First ثم تحديث في الخلفية
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && (res.ok || res.type === "opaque") && url.origin === self.location.origin) {
-          const copy = res.clone();
-          const targetCache = isAgpeyaRequest(url) ? CACHE : CACHE;
-          event.waitUntil(
-            caches.open(targetCache).then((cache) => cache.put(req, copy).catch(() => {}))
-          );
-        }
-        return res;
-      })
-      .catch(async () => {
-        const cache = await caches.open(CACHE);
-        const cached =
-          (await cache.match(req)) ||
-          (await cache.match(req, { ignoreSearch: true })) ||
-          (req.mode === "navigate" ? await cache.match("/agpeya.html") : null) ||
-          (req.mode === "navigate" ? await cache.match("/home.html") : null) ||
-          (req.mode === "navigate" ? await cache.match("/login.html") : null);
-        return cached || new Response("Offline", { status: 503, statusText: "Service Unavailable" });
-      })
+    caches.open(CACHE).then(async (cache) => {
+      const cached =
+        (await cache.match(req)) ||
+        (await cache.match(req, { ignoreSearch: true }));
+
+      const networkPromise = fetch(req)
+        .then((res) => {
+          if (res && (res.ok || res.type === "opaque") && url.origin === self.location.origin) {
+            cache.put(req, res.clone()).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(networkPromise);
+        return cached;
+      }
+
+      const fresh = await networkPromise;
+      if (fresh) return fresh;
+
+      if (req.mode === "navigate") {
+        return (
+          (await cache.match("/home.html")) ||
+          (await cache.match("/login.html")) ||
+          new Response("Offline", { status: 503 })
+        );
+      }
+      return new Response("Offline", { status: 503 });
+    })
   );
-}); 
+});
