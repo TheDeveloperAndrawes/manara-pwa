@@ -22,8 +22,14 @@ const FALLBACK_AUDIO_FILES = [
   "/audio/star-shining.mp3",
   "/audio/prime/prime-full.mp3",
   "/audio/terce/terce-full.mp3",
+  "/audio/third/third-full.mp3",
   "/audio/sexte/sexte-full.mp3",
+  "/audio/sixth/sixth-full.mp3",
   "/audio/none/none-full.mp3",
+  "/audio/ninth/ninth-full.mp3",
+  "/audio/vespers/vespers-full.mp3",
+  "/audio/compline/compline-full.mp3",
+  "/audio/midnight/midnight-full.mp3",
   "/basilian.mp3",
   "/gregorian.mp3",
   "/cyril.mp3"
@@ -44,6 +50,34 @@ function normalizeAudioUrl(url) {
   }
 }
 
+function extractAudioUrlsFromManifest(data) {
+  const urls = new Set();
+  const walk = (val) => {
+    if (!val) return;
+    if (typeof val === "string") {
+      const normalized = normalizeAudioUrl(val);
+      if (
+        normalized &&
+        !normalized.includes("..") &&
+        (normalized.endsWith(".mp3") || normalized.includes("/audio/"))
+      ) {
+        urls.add(normalized);
+      }
+      return;
+    }
+    if (Array.isArray(val)) {
+      val.forEach(walk);
+      return;
+    }
+    if (typeof val === "object") {
+      Object.values(val).forEach(walk);
+    }
+  };
+
+  walk(data);
+  return [...urls];
+}
+
 async function getAudioList() {
   try {
     const res = await fetch(AUDIO_MANIFEST_URL, { cache: "no-store" });
@@ -54,7 +88,7 @@ async function getAudioList() {
       ? data
       : Array.isArray(data?.files)
         ? data.files
-        : [];
+        : extractAudioUrlsFromManifest(data);
 
     const normalized = rawList
       .map(normalizeAudioUrl)
@@ -93,48 +127,31 @@ async function getCacheStats(files) {
   };
 }
 
-function ensureInstallFab() {
-  let fab = document.getElementById("install-pwa-fab");
-  if (!fab) {
-    fab = document.createElement("button");
-    fab.id = "install-pwa-fab";
-    fab.type = "button";
-    fab.hidden = true;
-    fab.textContent = "تثبيت التطبيق أوفلاين";
-    document.body.appendChild(fab);
-  }
-  return fab;
-}
+function removeInstallFabAndLegacyControls() {
+  const selectors = [
+    "#install-pwa-fab",
+    "#install-offline-btn",
+    "#install-app-btn",
+    ".install-offline-btn",
+    "[data-install-offline]",
+    "#download-audio-fab",
+    ".fab-download",
+    ".offline-btn",
+    ".offline-download-btn",
+    "[data-offline-download]",
+    "[data-action='offline-download']",
+    'button[aria-label*="أوفلاين"]',
+    'a[href*="offline"]'
+  ];
 
-function removeLegacyOfflineControls() {
-  document
-    .querySelectorAll(
-      "#download-audio-fab, .fab-download, .offline-download-btn, [data-offline-download], [data-action='offline-download']"
-    )
-    .forEach((el) => el.remove());
-}
+  document.querySelectorAll(selectors.join(",")).forEach((el) => el.remove());
 
-async function syncInstallFabState(fab) {
-  if (!fab || !("caches" in window)) return;
-
-  try {
-    const files = await getAudioList();
-    const { cachedCount, totalCount } = await getCacheStats(files);
-    const allAudioCached = totalCount > 0 && cachedCount === totalCount;
-
-    fab.classList.toggle("is-cached", allAudioCached);
-    fab.dataset.cachedCount = String(cachedCount);
-    fab.dataset.totalCount = String(totalCount);
-
-    if (allAudioCached) {
-      fab.title = `التطبيق والصوتيات جاهزة بدون نت (${cachedCount}/${totalCount}) ✓`;
-    } else if (lastFailedFiles.length > 0) {
-      fab.title = `إكمال الصوتيات الناقصة (${cachedCount}/${totalCount})`;
-    } else {
-      fab.title = "تثبيت التطبيق وتجهيزه للعمل بدون نت";
+  document.querySelectorAll("button, a").forEach((el) => {
+    const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (text.includes("تثبيت التطبيق أوفلاين")) {
+      el.remove();
     }
-    fab.setAttribute("aria-label", fab.title);
-  } catch (_) {}
+  });
 }
 
 async function cacheSingleAudio(cache, url) {
@@ -161,16 +178,27 @@ async function cacheCoreShell() {
   if (!("caches" in window)) return;
   const cache = await caches.open(CORE_CACHE_NAME);
   await Promise.allSettled(
-    ["/", "/home.html", "/sermons.html", "/style.css", "/home.css", "/manifest.json"].map(
-      async (url) => {
+    [
+      "/",
+      "/home.html",
+      "/agpeya.html",
+      "/agpeya.js",
+      "/agpeya.css",
+      "/sermons.html",
+      "/sermons.js",
+      "/style.css",
+      "/home.css",
+      "/manifest.json"
+    ].map(async (url) => {
+      try {
         const res = await fetch(url, { cache: "no-cache" });
         if (res.ok) await cache.put(url, res);
-      }
-    )
+      } catch (_) {}
+    })
   );
 }
 
-async function downloadAudioPack(fab, options = {}) {
+async function downloadAudioPack(options = {}) {
   const retryFailedOnly = Boolean(options.retryFailedOnly);
   const silent = Boolean(options.silent);
 
@@ -181,11 +209,6 @@ async function downloadAudioPack(fab, options = {}) {
 
   if (isDownloadingLock) return;
   isDownloadingLock = true;
-
-  if (fab) {
-    fab.disabled = true;
-    fab.classList.add("is-downloading");
-  }
 
   try {
     await cacheCoreShell();
@@ -201,7 +224,6 @@ async function downloadAudioPack(fab, options = {}) {
     if (queue.length === 0) {
       lastFailedFiles = [];
       localStorage.setItem("usageMode", "offline");
-      await syncInstallFabState(fab);
       emitAudioEvent("pwa:audio-ready", {
         ok: true,
         year: 2027,
@@ -241,11 +263,6 @@ async function downloadAudioPack(fab, options = {}) {
       }
 
       const percent = Math.round((completed / queue.length) * 100);
-      if (fab) {
-        fab.textContent = `جاري تجهيز الأوفلاين ${percent}%`;
-        fab.title = `جاري التحميل ${completed} من ${queue.length} (${percent}%)`;
-      }
-
       emitAudioEvent("pwa:audio-progress", {
         completed,
         total: queue.length,
@@ -255,7 +272,6 @@ async function downloadAudioPack(fab, options = {}) {
 
     lastFailedFiles = failedFiles;
     await navigator.storage?.persist?.();
-    await syncInstallFabState(fab);
 
     const statsAfter = await getCacheStats(allFiles);
 
@@ -267,9 +283,6 @@ async function downloadAudioPack(fab, options = {}) {
         total: statsAfter.totalCount,
         cached: statsAfter.cachedCount
       });
-      if (fab) {
-        fab.hidden = true;
-      }
     } else {
       emitAudioEvent("pwa:audio-error", {
         failedCount: failedFiles.length,
@@ -277,70 +290,44 @@ async function downloadAudioPack(fab, options = {}) {
         cached: statsAfter.cachedCount,
         total: statsAfter.totalCount
       });
-      if (fab) {
-        fab.textContent = "إكمال التحميل أوفلاين";
-      }
     }
   } catch (_) {
     emitAudioEvent("pwa:audio-error", { failedCount: -1, failedFiles: [] });
-    if (fab) {
-      fab.textContent = "إعادة محاولة التثبيت";
-    }
   } finally {
     isDownloadingLock = false;
-    if (fab) {
-      fab.disabled = false;
-      fab.classList.remove("is-downloading");
-    }
   }
 }
 
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  const fab = ensureInstallFab();
-  fab.hidden = false;
-  syncInstallFabState(fab);
+  removeInstallFabAndLegacyControls();
 });
 
 window.addEventListener("appinstalled", () => {
-  const fab = ensureInstallFab();
-  fab.textContent = "جاري تجهيز الأوفلاين...";
   deferredInstallPrompt = null;
-  downloadAudioPack(fab, { silent: true });
+  removeInstallFabAndLegacyControls();
+  downloadAudioPack({ silent: true });
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  removeLegacyOfflineControls();
-  const fab = ensureInstallFab();
-  syncInstallFabState(fab);
+  removeInstallFabAndLegacyControls();
 
-  fab.addEventListener("click", async (e) => {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    if (deferredInstallPrompt) {
-      fab.disabled = true;
-      fab.textContent = "جاري التثبيت...";
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-
-      if (outcome !== "accepted") {
-        fab.disabled = false;
-        fab.textContent = "تثبيت التطبيق أوفلاين";
-        return;
-      }
-    }
-
-    await downloadAudioPack(fab, {
-      retryFailedOnly: lastFailedFiles.length > 0,
-      silent: true
-    });
+  const observer = new MutationObserver(() => {
+    removeInstallFabAndLegacyControls();
   });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 
   window.addEventListener("pwa:download-audio", (e) => {
     const retryFailedOnly = Boolean(e?.detail?.retryFailedOnly);
-    downloadAudioPack(fab, { retryFailedOnly, silent: true });
+    downloadAudioPack({ retryFailedOnly, silent: true });
+  });
+
+  window.addEventListener("pwa:trigger-install", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => {});
+      deferredInstallPrompt = null;
+    }
   });
 });
