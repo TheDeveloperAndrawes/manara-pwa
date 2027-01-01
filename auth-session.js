@@ -1,6 +1,7 @@
 const MANARA_AUTH_KEY = "manara_session_v1";
 const MANARA_ADMIN_KEY_STORAGE = "manara_admin_key";
 const MANARA_DEFAULT_ADMIN_KEY = "manara2026";
+window.MANARA_AUTH_DISABLED = true;
 
 function getManaraSession() {
     try {
@@ -16,7 +17,7 @@ function setManaraSession(sessionData) {
         localStorage.setItem(MANARA_AUTH_KEY, JSON.stringify(sessionData));
         if (sessionData && sessionData.role === "admin" && sessionData.adminKey) {
             localStorage.setItem(MANARA_ADMIN_KEY_STORAGE, sessionData.adminKey);
-        } else {
+        } else if (!sessionData || sessionData.role !== "admin") {
             localStorage.removeItem(MANARA_ADMIN_KEY_STORAGE);
         }
     } catch (err) {
@@ -31,6 +32,19 @@ function clearManaraSession() {
     } catch (err) {
         console.error("تعذر مسح الجلسة:", err);
     }
+}
+
+function ensureGuestSession() {
+    try {
+        localStorage.setItem("manara_guest_entered", "1");
+        localStorage.setItem("usageMode", "offline");
+        if (!getManaraSession()) {
+            localStorage.setItem(
+                MANARA_AUTH_KEY,
+                JSON.stringify({ role: "guest", mode: "offline", enteredAt: Date.now() })
+            );
+        }
+    } catch (_) {}
 }
 
 function isManaraAdmin() {
@@ -67,10 +81,12 @@ function applyManaraPermissions() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    ensureGuestSession();
     applyManaraPermissions();
-    document.querySelectorAll(".out a").forEach((link) => {
+    document.querySelectorAll(".out a[data-logout='true']").forEach((link) => {
         link.addEventListener("click", () => {
             clearManaraSession();
+            ensureGuestSession();
         });
     });
 });
