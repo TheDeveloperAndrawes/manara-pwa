@@ -35,7 +35,6 @@ const CORE_ASSETS = [
   "/favorites.js",
   "/pwa.js",
   "/manifest.json",
-  "/vercel.json",
   "/audio-manifest.json",
   "/12.jpg",
   "/9.jpg",
@@ -46,6 +45,13 @@ const CORE_ASSETS = [
 
 function isOnlineOnlyPage(url) {
   return url.origin !== self.location.origin || url.pathname === "/sermons.html";
+}
+
+async function notifyClients(payload) {
+  const clients = await self.clients.matchAll({ includeUncontrolled: true });
+  for (const client of clients) {
+    client.postMessage(payload);
+  }
 }
 
 async function precacheAudioManifest(audioCache) {
@@ -67,22 +73,54 @@ async function precacheAudioManifest(audioCache) {
     };
 
     collect(data);
+    const list = [...urls];
+    let done = 0;
+    let failed = 0;
 
-    for (let i = 0; i < urls.size; i += 3) {
-      const batch = [...urls].slice(i, i + 3);
+    for (let i = 0; i < list.length; i += 3) {
+      const batch = list.slice(i, i + 3);
       await Promise.allSettled(
         batch.map(async (u) => {
-          const r = await fetch(u);
-          if (r && r.ok) await audioCache.put(u, r);
+          try {
+            const existing = await audioCache.match(u, { ignoreSearch: true });
+            if (existing) {
+              done++;
+              return;
+            }
+            const r = await fetch(u);
+            if (r && r.ok && r.status === 200) {
+              await audioCache.put(u, r);
+              done++;
+            } else {
+              failed++;
+            }
+          } catch (_) {
+            failed++;
+          }
         })
       );
+
+      const percent = list.length ? Math.round(((done + failed) / list.length) * 100) : 100;
+      await notifyClients({ type: "AUDIO_SYNC_PROGRESS", percent, cached: done, failed, total: list.length });
+    }
+
+    if (list.length > 0 && failed === 0) {
+      await notifyClients({ type: "AUDIO_SYNC_READY", cached: done, total: list.length });
+    } else if (failed > 0) {
+      await notifyClients({ type: "AUDIO_SYNC_ERROR", cached: done, failedCount: failed, total: list.length });
     }
   } catch (_) {}
 }
 
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
+  const data = event.data;
+  if (!data) return;
+  if (data.type === "SKIP_WAITING") {
     self.skipWaiting();
+  } else if (data.type === "SYNC_AUDIO") {
+    event.waitUntil(
+      caches.open(AUDIO).then((audioCache) => precacheAudioManifest(audioCache))
+    );
   }
 });
 
@@ -96,7 +134,7 @@ self.addEventListener("install", (event) => {
         CORE_ASSETS.map(async (url) => {
           try {
             const res = await fetch(url, { cache: "no-cache" });
-            if (res && res.ok) {
+            if (res && res.ok && res.status === 200) {
               await staticCache.put(url, res);
             }
           } catch (_) {}
@@ -131,17 +169,21 @@ async function handleAudio(req, event) {
   if (!cached) {
     try {
       const networkRes = await fetch(req);
-      if (networkRes && (networkRes.ok || networkRes.type === "opaque")) {
-        if (networkRes.status === 200) {
-          event.waitUntil(audioCache.put(req.url, networkRes.clone()).catch(() => {}));
-        }
+      if (networkRes && networkRes.ok && networkRes.status === 200) {
+        event.waitUntil(audioCache.put(req.url, networkRes.clone()).catch(() => {}));
+        cached = networkRes;
+      } else if (networkRes && networkRes.status === 206) {
         return networkRes;
+      } else {
+        throw new Error("Audio fetch failed");
       }
-      throw new Error("Audio fetch failed");
     } catch (_) {
       cached = await audioCache.match(req, { ignoreSearch: true });
       if (!cached) {
-        return new Response("Audio offline", { status: 503, statusText: "Service Unavailable" });
+        return new Response("الرجاء الاتصال بالإنترنت", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
       }
     }
   }
@@ -191,8 +233,8 @@ self.addEventListener("fetch", (event) => {
       fetch(req).catch(
         () =>
           new Response(
-            "هذا القسم يحتاج إلى اتصال بالإنترنت.",
-            { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+            `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>العظات</title></head><body style="background:#14110a;color:#ffe28a;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:16px;"><div><h2>الرجاء الاتصال بالإنترنت</h2><p style="color:#cbb472;">قسم العظات يتطلب اتصالاً مباشراً بالإنترنت.</p></div></body></html>`,
+            { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
           )
       )
     );
@@ -209,7 +251,7 @@ self.addEventListener("fetch", (event) => {
       caches.open(CACHE).then(async (cache) => {
         try {
           const res = await fetch(req);
-          if (res && res.ok) {
+          if (res && res.ok && res.status === 200) {
             cache.put(req, res.clone()).catch(() => {});
             cache.put(new Request(url.pathname), res.clone()).catch(() => {});
           }
@@ -241,7 +283,7 @@ self.addEventListener("fetch", (event) => {
 
       const networkPromise = fetch(req)
         .then((res) => {
-          if (res && (res.ok || res.type === "opaque") && url.origin === self.location.origin) {
+          if (res && res.ok && res.status === 200 && url.origin === self.location.origin) {
             cache.put(req, res.clone()).catch(() => {});
           }
           return res;
@@ -260,10 +302,16 @@ self.addEventListener("fetch", (event) => {
         return (
           (await cache.match("/home.html")) ||
           (await cache.match("/login.html")) ||
-          new Response("Offline", { status: 503 })
+          new Response("الرجاء الاتصال بالإنترنت", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          })
         );
       }
-      return new Response("Offline", { status: 503 });
+      return new Response("الرجاء الاتصال بالإنترنت", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
     })
   );
 });
