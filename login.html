@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,27 +11,35 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
     <title>منارة الكنيسة | للخدمات الكنسية</title>
     <style>
+        h1.text-gradient {
+            max-width: min(94vw, 1100px);
+            margin: 18px auto 10px;
+            font-size: clamp(1.25rem, 3.2vw, 2.3rem);
+            line-height: 1.4;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
         .login-mode-bar {
             display: flex;
             justify-content: center;
             gap: 10px;
-            margin: 10px auto 8px;
+            margin: 10px auto 14px;
             direction: rtl;
         }
         .login-mode-btn {
-            padding: 8px 16px;
-            border-radius: 9px;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            background: rgba(20, 17, 10, 0.9);
+            padding: 8px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            background: rgba(20, 17, 10, 0.88);
             color: #f3e6be;
             font-family: inherit;
             font-size: 0.92rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: 0.2s ease;
         }
         .login-mode-btn.active {
-            background: linear-gradient(135deg, #d4af37, #b58e1f);
+            background: linear-gradient(135deg, #e0bd4c, #b58e1f);
             color: #141109;
             font-weight: 800;
         }
@@ -46,45 +54,32 @@
             padding: 14px 20px;
             border-radius: 12px;
             text-align: center;
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 800;
             line-height: 1.5;
             direction: rtl;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
         }
-        .login-toast.is-visible {
-            display: block;
-        }
-        .login-toast.is-error {
-            background: #5c1616;
-            border: 1px solid #ff6b6b;
-            color: #ffe3e3;
-        }
-        .login-toast.is-success {
-            background: #174928;
-            border: 1px solid #69db7c;
-            color: #d3f9d8;
+        .login-toast.is-visible { display: block; }
+        .login-toast.is-error { background: #5c1616; border: 1px solid #ff6b6b; color: #ffe3e3; }
+        .login-toast.is-success { background: #174928; border: 1px solid #69db7c; color: #d3f9d8; }
+        .forms .guest-welcome-line {
+            margin: 0 0 14px;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: #f3e6be;
+            font-size: 0.98rem;
+            line-height: 1.75;
+            text-align: center;
         }
         .forms .details p {
             font-size: 0.92rem;
-            line-height: 10px;
-            margin-left: 10px;
+            line-height: 1.65;
+            margin: 0;
             color: #f5e6b8;
         }
-        .guest-welcome-note {
-            text-align: center;
-            color: #f3e6be;
-            font-size: 0.98rem;
-            line-height: 1.7;
-            margin: 6px 0 14px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            background: rgba(212, 175, 55, 0.08);
-            border: 1px solid rgba(212, 175, 55, 0.28);
-        }
-        .is-hidden {
-            display: none !important;
-        }
+        .is-hidden { display: none !important; }
     </style>
 </head>
 <body>
@@ -98,9 +93,9 @@
     </div>
 
     <form id="manara-login-form" class="forms" novalidate>
-        <div dir="rtl" class="guest-welcome-note" id="guest-mode-box">
-            أهلاً بك في منارة الكنيسة — لا حاجة لإيميل أو كلمة مرور. اضغط «دخول إلى المنارة» للبدء مباشرة.
-        </div>
+        <p class="guest-welcome-line" id="guest-mode-box">
+            أهلاً بك — دخول فوري بدون إيميل أو كلمة مرور.
+        </p>
 
         <div dir="rtl" class="input2 is-hidden" id="password-field-box">
             <h5 id="password-label">مفتاح الأدمن</h5>
@@ -116,8 +111,7 @@
         </div>
 
         <div class="details">
-            <p>لأَنَّهُ هكَذَا أَحَبَّ اللهُ الْعَالَمَ حَتَّى بَذَلَ ابْنَهُ الْوَحِيدَ، لِكَيْ لَا</p>
-            <p>يَهْلِكَ كُلُّ مَنْ يُؤْمِنُ بِهِ، بَلْ تَكُونُ لَهُ الْحَيَاةُ الأَبَدِيَّةُ.</p>
+            <p>لأَنَّهُ هكَذَا أَحَبَّ اللهُ الْعَالَمَ حَتَّى بَذَلَ ابْنَهُ الْوَحِيدَ، لِكَيْ لَا يَهْلِكَ كُلُّ مَنْ يُؤْمِنُ بِهِ، بَلْ تَكُونُ لَهُ الْحَيَاةُ الأَبَدِيَّةُ.</p>
         </div>
     </form>
 
@@ -156,9 +150,7 @@
             feedbackEl.classList.remove("is-error", "is-success");
             feedbackEl.classList.add("is-visible", type === "success" ? "is-success" : "is-error");
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                feedbackEl.classList.remove("is-visible");
-            }, 3500);
+            toastTimer = setTimeout(() => feedbackEl.classList.remove("is-visible"), 3500);
         }
 
         function clearFeedback() {
@@ -206,16 +198,10 @@
                     return;
                 }
                 if (typeof setManaraSession === "function") {
-                    setManaraSession({
-                        role: "admin",
-                        adminKey,
-                        mode: "offline"
-                    });
+                    setManaraSession({ role: "admin", adminKey, mode: "offline" });
                 }
                 showFeedback("تم تسجيل الدخول كأدمن بنجاح!", "success");
-                setTimeout(() => {
-                    window.location.href = "/dashboard.html";
-                }, 700);
+                setTimeout(() => { window.location.href = "/dashboard.html"; }, 700);
                 return;
             }
 
