@@ -1,8 +1,10 @@
-const CACHE = "manara-v4";
-const AUDIO = "manara-audio-v2";
+const CACHE = "manara-v5";
+const AUDIO = "manara-audio-v3";
 
 // الملفات الأساسية المؤكدة لتسريع التحميل والعمل Offline
 const CORE_ASSETS = [
+  "/",
+  "/index.html",
   "/login.html",
   "/home.html",
   "/dashboard.html",
@@ -34,6 +36,10 @@ const CORE_ASSETS = [
   "/about-dev.css",
   "/auth-session.js",
   "/pwa.js",
+  "/home.js",
+  "/sermons.js",
+  "/agpeya.js",
+  "/bible.js",
   "/manifest.json",
   "/vercel.json",
   "/audio-manifest.json",
@@ -79,12 +85,35 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-async function handleAudio(req) {
+// دعم أوامر من pwa.js (تفعيل فوري أو كاش صوت محدد عند التشغيل)
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+  if (data.type === "CACHE_AUDIO" && typeof data.url === "string") {
+    event.waitUntil(
+      caches.open(AUDIO).then(async (cache) => {
+        const exists = await cache.match(data.url, { ignoreSearch: true });
+        if (exists) return;
+        const res = await fetch(data.url);
+        if (res.ok) await cache.put(data.url, res);
+      }).catch(() => {})
+    );
+  }
+});
+
+async function handleAudio(req, event) {
   const audioCache = await caches.open(AUDIO);
-  const cached = await audioCache.match(req.url, { ignoreSearch: true });
+  let cached = await audioCache.match(req.url, { ignoreSearch: true });
 
   if (!cached) {
-    return fetch(req);
+    const networkRes = await fetch(req);
+    // حفظ الملف الكامل فقط (200) لتفادي تخزين أجزاء ناقصة (206)
+    if (networkRes && networkRes.ok && networkRes.status === 200) {
+      event.waitUntil(audioCache.put(req.url, networkRes.clone()));
+    }
+    return networkRes;
   }
 
   const rangeHeader = req.headers.get("range");
@@ -128,7 +157,7 @@ self.addEventListener("fetch", (event) => {
 
   // ملفات الصوت MP3
   if (url.pathname.endsWith(".mp3")) {
-    event.respondWith(handleAudio(req));
+    event.respondWith(handleAudio(req, event));
     return;
   }
 
@@ -151,7 +180,9 @@ self.addEventListener("fetch", (event) => {
       .catch(async () => {
         const cached =
           (await caches.match(req, { ignoreSearch: url.origin === self.location.origin })) ||
-          (req.mode === "navigate" ? await caches.match("/login.html") : null);
+          (req.mode === "navigate"
+            ? (await caches.match("/home.html")) || (await caches.match("/login.html"))
+            : null);
         return cached || new Response("Offline", { status: 503, statusText: "Service Unavailable" });
       })
   );
