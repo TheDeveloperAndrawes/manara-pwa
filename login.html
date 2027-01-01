@@ -11,9 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
     <title>منارة الكنيسة | للخدمات الكنسية</title>
     <style>
-        html, body {
-            overflow-x: hidden;
-        }
+        html, body { overflow-x: hidden; }
         h1.text-gradient {
             max-width: min(94vw, 1100px);
             margin: 18px auto 12px;
@@ -23,30 +21,20 @@
             text-align: center;
             box-sizing: border-box;
         }
-        .login-mode-bar {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin: 8px auto 16px;
-            direction: rtl;
-        }
+        .login-mode-bar { display: flex; justify-content: center; gap: 10px; margin: 8px auto 16px; }
         .login-mode-btn {
-            padding: 9px 20px;
-            border-radius: 10px;
             border: 1px solid rgba(212, 175, 55, 0.55);
-            background: rgba(20, 17, 10, 0.9);
-            color: #f3e6be;
             font-family: inherit;
-            font-size: 0.92rem;
             font-weight: 700;
             cursor: pointer;
             transition: 0.2s ease;
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: rgba(20, 17, 10, 0.9);
+            color: #f3e6be;
+            font-size: 0.92rem;
         }
-        .login-mode-btn.active {
-            background: linear-gradient(135deg, #e0bd4c, #b58e1f);
-            color: #141109;
-            font-weight: 800;
-        }
+        .login-mode-btn.active { background: linear-gradient(135deg, #e0bd4c, #b58e1f); color: #141109; }
         .login-toast {
             display: none;
             position: fixed;
@@ -54,43 +42,43 @@
             left: 50%;
             transform: translateX(-50%);
             z-index: 9999;
+            box-sizing: border-box;
             width: min(92vw, 460px);
             padding: 13px 18px;
             border-radius: 12px;
             text-align: center;
-            font-size: 1rem;
             font-weight: 800;
             line-height: 1.5;
-            direction: rtl;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
         }
         .login-toast.is-visible { display: block; }
         .login-toast.is-error { background: #5c1616; border: 1px solid #ff6b6b; color: #ffe3e3; }
         .login-toast.is-success { background: #174928; border: 1px solid #69db7c; color: #d3f9d8; }
 
-        /* الصورة داخل الكارت */
+        .forms {
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
         .forms .cross {
+            flex: 0 0 auto;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 0 14px;
-            flex: 0 0 auto;
+            margin: 0;
         }
         .forms .cross img {
-            width: 100%;
-            max-width: 240px;
-            height: auto;
-            border-radius: 14px;
-            object-fit: cover;
             display: block;
+            width: auto;
+            height: auto;
+            max-width: min(100%, 300px);
+            max-height: 360px;
+            object-fit: contain;
+            border-radius: 14px;
             border: 1px solid rgba(212, 175, 55, 0.35);
         }
-        .forms .form-main-col {
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-
-        /* الصندوق البني/الذهبي للآية داخل الكارت */
+        .forms .form-main-col { flex: 1 1 auto; min-width: 0; }
         .forms .verse-box {
             margin: 0 0 14px;
             padding: 14px 16px;
@@ -102,37 +90,9 @@
             line-height: 1.8;
             text-align: center;
         }
-        .forms .verse-box small {
-            display: block;
-            margin-top: 6px;
-            color: #cbb472;
-            font-size: 0.82rem;
-        }
+        .forms .verse-box small { display: block; margin-top: 6px; color: #cbb472; font-size: 0.82rem; }
+        .forms .input2 label { display: block; margin-bottom: 6px; font-weight: 700; }
 
-        .offline-web-actions {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-        .sync-offline-btn {
-            padding: 8px 14px;
-            border-radius: 9px;
-            border: 1px solid rgba(212, 175, 55, 0.55);
-            background: rgba(34, 27, 14, 0.92);
-            color: #ffe28a;
-            font-family: inherit;
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s ease;
-        }
-        .sync-offline-btn:hover {
-            filter: brightness(1.1);
-        }
-
-        /* الأكونتات داخل البوكس */
         .forms .box-socials {
             margin-top: 16px;
             padding-top: 14px;
@@ -142,73 +102,42 @@
             align-items: center;
             gap: 10px;
         }
-        .forms .box-socials-title {
-            margin: 0;
-            font-size: 0.86rem;
-            color: #d7c388;
-            font-weight: 600;
-        }
-        .forms .box-socials-links {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+        .forms .box-socials-title { margin: 0; font-size: 0.86rem; color: #d7c388; font-weight: 600; text-align: center; }
+        .forms .box-socials-links { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
         .forms .box-socials-links a {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             overflow: hidden;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
             border: 1px solid rgba(212, 175, 55, 0.5);
             background: #14110a;
             transition: transform 0.2s ease, border-color 0.2s ease;
         }
-        .forms .box-socials-links a:hover {
-            transform: translateY(-2px);
-            border-color: #ffe28a;
-        }
-        .forms .box-socials-links img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
+        .forms .box-socials-links a:hover { transform: translateY(-2px); border-color: #ffe28a; }
+        .forms .box-socials-links img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        /* إخفاء أي فوتر خارجي مكرر للأكونتات */
-        body > .dev {
-            display: none !important;
-        }
+        :is(button, a, input):focus-visible { outline: 3px solid #ffe28a; outline-offset: 2px; }
+        body > .dev { display: none !important; }
         .is-hidden { display: none !important; }
 
         @media (max-width: 768px) {
-            .forms {
-                flex-direction: column;
-                gap: 14px;
-                padding: 18px 16px;
-            }
-            .forms .cross {
-                margin: 0;
-            }
-            .forms .cross img {
-                max-width: 100%;
-                height: auto;
-                max-height: none;
-            }
+            .forms { flex-direction: column; gap: 14px; padding: 18px 16px; }
+            .forms .cross { width: 100%; }
+            .forms .cross img { max-width: 240px; max-height: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
         }
     </style>
 </head>
 <body>
-    <div class="login-toast" id="login-feedback" role="alert" aria-live="polite"></div>
+    <div class="login-toast" id="login-feedback" role="alert"></div>
 
     <h1 class="text-gradient">منارة الكنيسة | كل خدمات الكنيسة في مكان واحد</h1>
 
-    <div class="login-mode-bar">
-        <button type="button" class="login-mode-btn active" id="mode-user-btn">دخول مباشر</button>
-        <button type="button" class="login-mode-btn" id="mode-admin-btn">دخول كأدمن</button>
+    <div class="login-mode-bar" role="group" aria-label="طريقة الدخول">
+        <button type="button" class="login-mode-btn active" id="mode-user-btn" aria-pressed="true">دخول مباشر</button>
+        <button type="button" class="login-mode-btn" id="mode-admin-btn" aria-pressed="false">دخول كأدمن</button>
     </div>
 
     <form id="manara-login-form" class="forms" novalidate>
@@ -222,28 +151,22 @@
                 <small>يوحنا ٣: ١٦ • دخول فوري من المتصفح أو التطبيق</small>
             </div>
 
-            <div dir="rtl" class="input2 is-hidden" id="password-field-box">
-                <h5 id="password-label">مفتاح الأدمن</h5>
-                <input type="password" placeholder="أدخل مفتاح الأدمن" id="login-password">
+            <div class="input2 is-hidden" id="password-field-box">
+                <label id="password-label" for="login-password">مفتاح الأدمن</label>
+                <input type="password" placeholder="أدخل مفتاح الأدمن" id="login-password" autocomplete="current-password">
             </div>
 
-            <div dir="rtl" class="click1">
+            <div class="click1">
                 <button type="submit" id="login-submit-btn">دخول إلى المنارة</button>
-            </div>
-
-            <div class="offline-web-actions">
-                <button type="button" id="sync-offline-web-btn" class="sync-offline-btn">
-                    <i class="fa-solid fa-cloud-arrow-down"></i> تجهيز نسخة أوفلاين للمتصفح
-                </button>
             </div>
 
             <div class="box-socials" aria-label="حسابات المبرمج">
                 <p class="box-socials-title">Andrawes Ayman • للتواصل مع البشمهندس</p>
                 <div class="box-socials-links">
-                    <a target="_blank" rel="noopener noreferrer" href="https://wa.me/201501930817" aria-label="واتساب"><img src="/what.jpg" alt="واتساب"></a>
-                    <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/andrew1_ayman/" aria-label="إنستغرام"><img src="/instajpg.jpg" alt="إنستغرام"></a>
-                    <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/profile.php?id=61594370043295" aria-label="فيسبوك"><img src="/fac.jpg" alt="فيسبوك"></a>
-                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/TheDeveloperAndrawes" aria-label="جيت هب"><img src="/git1.jpg" alt="جيت هب"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://wa.me/201501930817" aria-label="واتساب"><img src="/what.jpg" alt=""></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/andrew1_ayman/" aria-label="إنستغرام"><img src="/instajpg.jpg" alt=""></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/profile.php?id=61594370043295" aria-label="فيسبوك"><img src="/fac.jpg" alt=""></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/TheDeveloperAndrawes" aria-label="جيت هب"><img src="/git1.jpg" alt=""></a>
                 </div>
             </div>
         </div>
@@ -251,117 +174,74 @@
 
     <script src="/auth-session.js"></script>
     <script>
+        const $ = (id) => document.getElementById(id);
+
         try {
             localStorage.removeItem("agpeyaLastPlace");
             localStorage.setItem("manara_guest_entered", "1");
             localStorage.setItem("usageMode", "offline");
         } catch (_) {}
 
-        const modeUserBtn = document.getElementById("mode-user-btn");
-        const modeAdminBtn = document.getElementById("mode-admin-btn");
-        const guestModeBox = document.getElementById("guest-mode-box");
-        const passwordBox = document.getElementById("password-field-box");
-        const passwordInput = document.getElementById("login-password");
-        const submitBtn = document.getElementById("login-submit-btn");
-        const syncOfflineBtn = document.getElementById("sync-offline-web-btn");
-        const loginForm = document.getElementById("manara-login-form");
-        const feedbackEl = document.getElementById("login-feedback");
+        const modeUserBtn = $("mode-user-btn");
+        const modeAdminBtn = $("mode-admin-btn");
+        const passwordInput = $("login-password");
+        const submitBtn = $("login-submit-btn");
+        const feedbackEl = $("login-feedback");
 
         let selectedRole = "guest";
         let toastTimer = null;
 
         function showFeedback(message, type = "error") {
             feedbackEl.textContent = message;
-            feedbackEl.classList.remove("is-error", "is-success");
-            feedbackEl.classList.add("is-visible", type === "success" ? "is-success" : "is-error");
+            feedbackEl.className = `login-toast is-visible is-${type}`;
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => feedbackEl.classList.remove("is-visible"), 3500);
+            toastTimer = setTimeout(clearFeedback, 3500);
         }
 
         function clearFeedback() {
-            feedbackEl.textContent = "";
-            feedbackEl.classList.remove("is-visible", "is-error", "is-success");
+            feedbackEl.className = "login-toast";
         }
 
         function setLoginMode(role) {
+            const isAdmin = role === "admin";
             selectedRole = role;
             clearFeedback();
-            if (role === "admin") {
-                modeAdminBtn.classList.add("active");
-                modeUserBtn.classList.remove("active");
-                guestModeBox.classList.add("is-hidden");
-                passwordBox.classList.remove("is-hidden");
-                submitBtn.textContent = "دخول لوحة التحكم";
-                passwordInput.focus();
-            } else {
-                modeUserBtn.classList.add("active");
-                modeAdminBtn.classList.remove("active");
-                guestModeBox.classList.remove("is-hidden");
-                passwordBox.classList.add("is-hidden");
-                passwordInput.value = "";
-                submitBtn.textContent = "دخول إلى المنارة";
-            }
+            modeAdminBtn.classList.toggle("active", isAdmin);
+            modeUserBtn.classList.toggle("active", !isAdmin);
+            modeAdminBtn.setAttribute("aria-pressed", isAdmin);
+            modeUserBtn.setAttribute("aria-pressed", !isAdmin);
+            $("guest-mode-box").classList.toggle("is-hidden", isAdmin);
+            $("password-field-box").classList.toggle("is-hidden", !isAdmin);
+            submitBtn.textContent = isAdmin ? "دخول لوحة التحكم" : "دخول إلى المنارة";
+            if (isAdmin) passwordInput.focus();
+            else passwordInput.value = "";
         }
 
         modeUserBtn.addEventListener("click", () => setLoginMode("guest"));
         modeAdminBtn.addEventListener("click", () => setLoginMode("admin"));
 
-        syncOfflineBtn?.addEventListener("click", () => {
-            if (!navigator.onLine) {
-                showFeedback("أنت غير متصل بالإنترنت حالياً؛ أي ملفات تم حفظها ستعمل تلقائياً.", "error");
-                return;
-            }
-            showFeedback("جاري تجهيز الملفات والصوتيات في المتصفح...", "success");
-            window.dispatchEvent(new CustomEvent("pwa:download-audio", { detail: { retryFailedOnly: false } }));
-        });
-
-        window.addEventListener("pwa:audio-progress", (e) => {
-            const pct = e?.detail?.percent;
-            if (typeof pct === "number" && syncOfflineBtn) {
-                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل ${pct}%`;
-            }
-        });
-
-        window.addEventListener("pwa:audio-ready", () => {
-            if (syncOfflineBtn) {
-                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-check"></i> جاهز أوفلاين بالكامل`;
-            }
-            showFeedback("تم تجهيز الصوتيات والخدمات للعمل بدون نت!", "success");
-        });
-
-        window.addEventListener("pwa:audio-error", (e) => {
-            const failedCount = e?.detail?.failedCount;
-            if (syncOfflineBtn) {
-                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> إعادة محاولة التحميل`;
-            }
-            if (failedCount !== 0) {
-                showFeedback("تعذر تحميل بعض الملفات الآن؛ يمكنك إعادة المحاولة لاحقاً.", "error");
-            }
-        });
-
-        if (localStorage.getItem("manara_audio_ready_v3") === "1" && syncOfflineBtn) {
-            syncOfflineBtn.innerHTML = `<i class="fa-solid fa-check"></i> جاهز أوفلاين بالكامل`;
-        }
-
-        loginForm.addEventListener("submit", (e) => {
+        $("manara-login-form").addEventListener("submit", (e) => {
             e.preventDefault();
             clearFeedback();
 
             if (selectedRole === "admin") {
-                const adminKey = (passwordInput.value || "").trim();
+                const adminKey = passwordInput.value.trim();
                 if (!adminKey) {
-                    showFeedback("من فضلك أدخل مفتاح الأدمن للمتابعة.", "error");
+                    showFeedback("من فضلك أدخل مفتاح الأدمن للمتابعة.");
                     passwordInput.focus();
                     return;
                 }
-                if (typeof MANARA_DEFAULT_ADMIN_KEY !== "undefined" && adminKey !== MANARA_DEFAULT_ADMIN_KEY) {
-                    showFeedback("مفتاح الأدمن غير صحيح! تأكد وحاول مرة أخرى.", "error");
+                if (typeof MANARA_DEFAULT_ADMIN_KEY === "undefined" || typeof setManaraSession !== "function") {
+                    showFeedback("تعذر التحقق من المفتاح. أعد تحميل الصفحة وحاول مرة أخرى.");
+                    return;
+                }
+                if (adminKey !== MANARA_DEFAULT_ADMIN_KEY) {
+                    showFeedback("مفتاح الأدمن غير صحيح! تأكد وحاول مرة أخرى.");
                     passwordInput.focus();
                     return;
                 }
-                if (typeof setManaraSession === "function") {
-                    setManaraSession({ role: "admin", adminKey, mode: "offline" });
-                }
+                setManaraSession({ role: "admin", adminKey, mode: "offline" });
+                submitBtn.disabled = true;
                 showFeedback("تم تسجيل الدخول كأدمن بنجاح!", "success");
                 setTimeout(() => { window.location.href = "/dashboard.html"; }, 700);
                 return;
@@ -372,6 +252,8 @@
             }
             window.location.replace("/home.html");
         });
+
+        window.addEventListener("pageshow", () => { submitBtn.disabled = false; });
     </script>
     <script src="/pwa.js" defer></script>
 </body>
