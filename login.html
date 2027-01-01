@@ -68,6 +68,23 @@
         .login-toast.is-error { background: #5c1616; border: 1px solid #ff6b6b; color: #ffe3e3; }
         .login-toast.is-success { background: #174928; border: 1px solid #69db7c; color: #d3f9d8; }
 
+        /* الصورة داخل الكارت */
+        .forms .cross {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0 14px;
+        }
+        .forms .cross img {
+            width: 100%;
+            max-width: 240px;
+            max-height: 240px;
+            border-radius: 14px;
+            object-fit: cover;
+            display: block;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+
         /* الصندوق البني/الذهبي للآية داخل الكارت */
         .forms .verse-box {
             margin: 0 0 14px;
@@ -138,6 +155,21 @@
             display: none !important;
         }
         .is-hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .forms {
+                flex-direction: column;
+                gap: 14px;
+                padding: 18px 16px;
+            }
+            .forms .cross {
+                margin: 0;
+            }
+            .forms .cross img {
+                max-width: 100%;
+                max-height: 210px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -151,27 +183,33 @@
     </div>
 
     <form id="manara-login-form" class="forms" novalidate>
-        <div class="verse-box" id="guest-mode-box">
-            «لأَنَّهُ هكَذَا أَحَبَّ اللهُ الْعَالَمَ حَتَّى بَذَلَ ابْنَهُ الْوَحِيدَ، لِكَيْ لَا يَهْلِكَ كُلُّ مَنْ يُؤْمِنُ بِهِ، بَلْ تَكُونُ لَهُ الْحَيَاةُ الأَبَدِيَّةُ.»
-            <small>يوحنا ٣: ١٦ • دخول فوري بدون حساب</small>
+        <div class="cross">
+            <img src="/9.jpg" alt="شعار منارة الكنيسة">
         </div>
 
-        <div dir="rtl" class="input2 is-hidden" id="password-field-box">
-            <h5 id="password-label">مفتاح الأدمن</h5>
-            <input type="password" placeholder="أدخل مفتاح الأدمن" id="login-password">
-        </div>
+        <div class="form-main-col">
+            <div class="verse-box" id="guest-mode-box">
+                «لأَنَّهُ هكَذَا أَحَبَّ اللهُ الْعَالَمَ حَتَّى بَذَلَ ابْنَهُ الْوَحِيدَ، لِكَيْ لَا يَهْلِكَ كُلُّ مَنْ يُؤْمِنُ بِهِ، بَلْ تَكُونُ لَهُ الْحَيَاةُ الأَبَدِيَّةُ.»
+                <small>يوحنا ٣: ١٦ • دخول فوري بدون حساب</small>
+            </div>
 
-        <div dir="rtl" class="click1">
-            <button type="submit" id="login-submit-btn">دخول إلى المنارة</button>
-        </div>
+            <div dir="rtl" class="input2 is-hidden" id="password-field-box">
+                <h5 id="password-label">مفتاح الأدمن</h5>
+                <input type="password" placeholder="أدخل مفتاح الأدمن" id="login-password">
+            </div>
 
-        <div class="box-socials" aria-label="حسابات المبرمج">
-            <p class="box-socials-title">Andrawes Ayman • للتواصل مع البشمهندس</p>
-            <div class="box-socials-links">
-                <a target="_blank" rel="noopener noreferrer" href="https://wa.me/201501930817" aria-label="واتساب"><img src="/what.jpg" alt="واتساب"></a>
-                <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/andrew1_ayman/" aria-label="إنستغرام"><img src="/instajpg.jpg" alt="إنستغرام"></a>
-                <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/profile.php?id=61594370043295" aria-label="فيسبوك"><img src="/fac.jpg" alt="فيسبوك"></a>
-                <a target="_blank" rel="noopener noreferrer" href="https://github.com/TheDeveloperAndrawes" aria-label="جيت هب"><img src="/git1.jpg" alt="جيت هب"></a>
+            <div dir="rtl" class="click1">
+                <button type="submit" id="login-submit-btn">دخول إلى المنارة</button>
+            </div>
+
+            <div class="box-socials" aria-label="حسابات المبرمج">
+                <p class="box-socials-title">Andrawes Ayman • للتواصل مع البشمهندس</p>
+                <div class="box-socials-links">
+                    <a target="_blank" rel="noopener noreferrer" href="https://wa.me/201501930817" aria-label="واتساب"><img src="/what.jpg" alt="واتساب"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/andrew1_ayman/" aria-label="إنستغرام"><img src="/instajpg.jpg" alt="إنستغرام"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/profile.php?id=61594370043295" aria-label="فيسبوك"><img src="/fac.jpg" alt="فيسبوك"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/TheDeveloperAndrawes" aria-label="جيت هب"><img src="/git1.jpg" alt="جيت هب"></a>
+                </div>
             </div>
         </div>
     </form>
