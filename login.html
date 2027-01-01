@@ -109,6 +109,29 @@
             font-size: 0.82rem;
         }
 
+        .offline-web-actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .sync-offline-btn {
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            background: rgba(34, 27, 14, 0.92);
+            color: #ffe28a;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .sync-offline-btn:hover {
+            filter: brightness(1.1);
+        }
+
         /* الأكونتات داخل البوكس */
         .forms .box-socials {
             margin-top: 16px;
@@ -196,7 +219,7 @@
         <div class="form-main-col">
             <div class="verse-box" id="guest-mode-box">
                 «لأَنَّهُ هكَذَا أَحَبَّ اللهُ الْعَالَمَ حَتَّى بَذَلَ ابْنَهُ الْوَحِيدَ، لِكَيْ لَا يَهْلِكَ كُلُّ مَنْ يُؤْمِنُ بِهِ، بَلْ تَكُونُ لَهُ الْحَيَاةُ الأَبَدِيَّةُ.»
-                <small>يوحنا ٣: ١٦ • دخول فوري بدون حساب</small>
+                <small>يوحنا ٣: ١٦ • دخول فوري من المتصفح أو التطبيق</small>
             </div>
 
             <div dir="rtl" class="input2 is-hidden" id="password-field-box">
@@ -206,6 +229,12 @@
 
             <div dir="rtl" class="click1">
                 <button type="submit" id="login-submit-btn">دخول إلى المنارة</button>
+            </div>
+
+            <div class="offline-web-actions">
+                <button type="button" id="sync-offline-web-btn" class="sync-offline-btn">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> تجهيز نسخة أوفلاين للمتصفح
+                </button>
             </div>
 
             <div class="box-socials" aria-label="حسابات المبرمج">
@@ -234,6 +263,7 @@
         const passwordBox = document.getElementById("password-field-box");
         const passwordInput = document.getElementById("login-password");
         const submitBtn = document.getElementById("login-submit-btn");
+        const syncOfflineBtn = document.getElementById("sync-offline-web-btn");
         const loginForm = document.getElementById("manara-login-form");
         const feedbackEl = document.getElementById("login-feedback");
 
@@ -276,6 +306,43 @@
         modeUserBtn.addEventListener("click", () => setLoginMode("guest"));
         modeAdminBtn.addEventListener("click", () => setLoginMode("admin"));
 
+        syncOfflineBtn?.addEventListener("click", () => {
+            if (!navigator.onLine) {
+                showFeedback("أنت غير متصل بالإنترنت حالياً؛ أي ملفات تم حفظها ستعمل تلقائياً.", "error");
+                return;
+            }
+            showFeedback("جاري تجهيز الملفات والصوتيات في المتصفح...", "success");
+            window.dispatchEvent(new CustomEvent("pwa:download-audio", { detail: { retryFailedOnly: false } }));
+        });
+
+        window.addEventListener("pwa:audio-progress", (e) => {
+            const pct = e?.detail?.percent;
+            if (typeof pct === "number" && syncOfflineBtn) {
+                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل ${pct}%`;
+            }
+        });
+
+        window.addEventListener("pwa:audio-ready", () => {
+            if (syncOfflineBtn) {
+                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-check"></i> جاهز أوفلاين بالكامل`;
+            }
+            showFeedback("تم تجهيز الصوتيات والخدمات للعمل بدون نت!", "success");
+        });
+
+        window.addEventListener("pwa:audio-error", (e) => {
+            const failedCount = e?.detail?.failedCount;
+            if (syncOfflineBtn) {
+                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> إعادة محاولة التحميل`;
+            }
+            if (failedCount !== 0) {
+                showFeedback("تعذر تحميل بعض الملفات الآن؛ يمكنك إعادة المحاولة لاحقاً.", "error");
+            }
+        });
+
+        if (localStorage.getItem("manara_audio_ready_v3") === "1" && syncOfflineBtn) {
+            syncOfflineBtn.innerHTML = `<i class="fa-solid fa-check"></i> جاهز أوفلاين بالكامل`;
+        }
+
         loginForm.addEventListener("submit", (e) => {
             e.preventDefault();
             clearFeedback();
@@ -308,4 +375,4 @@
     </script>
     <script src="/pwa.js" defer></script>
 </body>
-</html> 
+</html>
