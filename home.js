@@ -14,15 +14,19 @@ window.addEventListener("click", function () {
     }
 });
 
-// 0. إزالة أي شريط تحميل سفلي قديم لو ظهر من سكربت خارجي
+// 0. إزالة أي شريط تحميل أو أزرار تثبيت/وضع قديمة
 (() => {
     const isLegacyOfflineBar = (el) => {
-        if (!el || el.closest(".floating-actions, #mobile-drawer")) return false;
+        if (!el || el.closest("#mobile-drawer")) return false;
         const text = (el.textContent || "").trim();
-        return text.includes("تحميل الصوتيات للاستخدام بدون نت");
+        return (
+            text.includes("تحميل الصوتيات للاستخدام بدون نت") ||
+            text.includes("تثبيت التطبيق أوفلاين")
+        );
     };
 
     const purgeLegacyBars = (root = document) => {
+        root.querySelectorAll("#download-audio-fab, #install-app-fab, #install-pwa-fab, .floating-actions").forEach((el) => el.remove());
         root.querySelectorAll("div, section, aside, footer, button").forEach((el) => {
             if (isLegacyOfflineBar(el)) el.remove();
         });
@@ -34,8 +38,14 @@ window.addEventListener("click", function () {
         for (const m of mutations) {
             m.addedNodes.forEach((node) => {
                 if (!(node instanceof HTMLElement)) return;
-                if (isLegacyOfflineBar(node)) node.remove();
-                else purgeLegacyBars(node);
+                if (
+                    node.matches?.("#download-audio-fab, #install-app-fab, #install-pwa-fab, .floating-actions") ||
+                    isLegacyOfflineBar(node)
+                ) {
+                    node.remove();
+                } else {
+                    purgeLegacyBars(node);
+                }
             });
         }
     });
@@ -321,7 +331,7 @@ window.addEventListener("storage", applySavedTheme);
     window.addEventListener("pagehide", () => cancelAnimationFrame(rafId), { once: true });
 })();
 
-// 4. منيو الموبايل + نمط الاستخدام (أونلاين/أوفلاين) + زرارا التحميل والتثبيت الدائريين
+// 4. منيو الموبايل + تبديل الثيم فقط (بدون أونلاين/أوفلاين أو أزرار تثبيت داخلية)
 (() => {
     const menuBtn = document.getElementById("mobile-menu-btn");
     const drawer = document.getElementById("mobile-drawer");
@@ -329,8 +339,8 @@ window.addEventListener("storage", applySavedTheme);
     const closeBtn = document.getElementById("mobile-drawer-close");
     const linksBox = document.getElementById("mobile-drawer-links");
     const themeToggle = document.getElementById("drawer-theme-toggle");
-    const modeToggle = document.getElementById("drawer-mode-toggle");
-    const modeLabel = document.getElementById("drawer-mode-label");
+
+    document.getElementById("drawer-mode-toggle")?.closest("button, li, div")?.remove();
 
     if (menuBtn && drawer && backdrop && closeBtn && linksBox) {
         const navLinks = Array.from(document.querySelectorAll("nav > a"));
@@ -384,46 +394,7 @@ window.addEventListener("storage", applySavedTheme);
         localStorage.setItem("theme", nextLight ? "light" : "dark");
     });
 
-    const syncUsageMode = () => {
-        const mode = localStorage.getItem("usageMode") || "online";
-        if (modeLabel) {
-            modeLabel.textContent = mode === "offline" ? "الوضع: أوفلاين (حزم محفوظة)" : "الوضع: أونلاين";
-        }
-    };
-    syncUsageMode();
-
-    window.addEventListener("pwa:audio-ready", () => {
+    try {
         localStorage.setItem("usageMode", "offline");
-        syncUsageMode();
-    });
-
-    modeToggle?.addEventListener("click", () => {
-        const current = localStorage.getItem("usageMode") || "online";
-        const next = current === "online" ? "offline" : "online";
-        localStorage.setItem("usageMode", next);
-        syncUsageMode();
-    });
-
-    const downloadAudioFab = document.getElementById("download-audio-fab");
-    downloadAudioFab?.addEventListener("click", () => {
-        window.dispatchEvent(new CustomEvent("pwa:download-audio"));
-    });
-
-    const installFab = document.getElementById("install-app-fab");
-    let deferredPrompt = null;
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-    });
-
-    installFab?.addEventListener("click", async () => {
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            return;
-        }
-        alert("لتثبيت التطبيق: افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».");
-    });
+    } catch (_) {}
 })();
