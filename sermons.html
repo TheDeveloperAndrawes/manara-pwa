@@ -34,6 +34,7 @@
             text-overflow: ellipsis;
         }
         #download-audio-fab,
+        #drawer-mode-toggle,
         .fab-download,
         .offline-btn,
         .offline-download-btn,
@@ -60,11 +61,25 @@
             box-sizing: border-box;
         }
 
+        #sermons-offline-banner {
+            display: none;
+            max-width: 1440px;
+            margin: 0 auto 16px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid #d4af37;
+            background: rgba(92, 22, 22, 0.88);
+            color: #ffe3e3;
+            font-weight: 700;
+            text-align: center;
+        }
+
         .sermons-container {
             width: 100%;
             max-width: 1440px;
             margin: 0 auto;
             box-sizing: border-box;
+            transition: opacity 0.2s ease;
         }
 
         .sermons-toolbar {
@@ -280,9 +295,6 @@
         </div>
         <div id="mobile-drawer-links" class="mobile-drawer-links"></div>
         <div class="mobile-drawer-actions">
-            <button id="drawer-mode-toggle" type="button">
-                <i class="fa-solid fa-wifi"></i> <span id="drawer-mode-label">الوضع: أونلاين</span>
-            </button>
             <button id="drawer-theme-toggle" type="button">
                 <i class="fa-solid fa-circle-half-stroke"></i> تبديل الوضع (فاتح / داكن)
             </button>
@@ -291,6 +303,10 @@
     </aside>
 
     <div class="hero">
+        <div id="sermons-offline-banner" role="alert">
+            العظات المرئية تحتاج إلى اتصال بالإنترنت. باقي الخدمات والأجبية والقداسات والألعاب متاحة بدون نت.
+        </div>
+
         <section class="sermons-container">
             <div class="sermons-toolbar">
                 <h1><i class="fa-solid fa-video"></i> العظات المرئية</h1>
@@ -371,6 +387,22 @@
                 videoFileLabel.textContent = file ? file.name : "لم يتم اختيار ملف فيديو";
             });
         }
+
+        (() => {
+            const banner = document.getElementById("sermons-offline-banner");
+            const container = document.querySelector(".sermons-container");
+            const syncNetworkState = () => {
+                const offline = !navigator.onLine;
+                if (banner) banner.style.display = offline ? "block" : "none";
+                if (container) {
+                    container.style.opacity = offline ? "0.45" : "1";
+                    container.style.pointerEvents = offline ? "none" : "";
+                }
+            };
+            syncNetworkState();
+            window.addEventListener("online", syncNetworkState);
+            window.addEventListener("offline", syncNetworkState);
+        })();
     </script>
     <script src="/pwa.js" defer></script>
 </body>
