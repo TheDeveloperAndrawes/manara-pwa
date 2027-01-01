@@ -3,11 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="—Pngtree—cross with jesus made of_15456170.png">
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("theme") === "light") {
+            document.documentElement.classList.add("light-mode");
+            if (document.body) document.body.classList.add("light-mode");
+          }
+        } catch (_) {}
+      })();
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="home.css?v=5">
     <link rel="stylesheet" href="sermons.css">
     <title>العظات المرئية | منارة الكنيسة</title>
     <style>
+        /* منع قص العنوان في الهيدر وتوحيد الأوفلاين */
+        nav,
+        nav .into,
+        nav b {
+            min-width: 0;
+        }
+        nav b {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #download-audio-fab,
+        .fab-download,
+        .offline-btn,
+        .offline-download-btn,
+        [data-offline-download],
+        [data-action="offline-download"] {
+            display: none !important;
+        }
+        @media (max-width: 768px) {
+            nav .brand-sub {
+                display: none;
+            }
+            nav b {
+                font-size: 0.95rem;
+                max-width: 58vw;
+            }
+        }
+
+        /* توسيع المساحة على الكمبيوتر وإزالة الهوامش الجانبية الزائدة */
+        .hero {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: clamp(16px, 2.5vw, 28px) clamp(14px, 3vw, 40px);
+            box-sizing: border-box;
+        }
+
+        .sermons-container {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .sermons-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .sermons-toolbar h1 {
+            margin: 0;
+            font-size: clamp(1.2rem, 2vw, 1.65rem);
+            color: #ffe28a;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sermon-selectors {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(240px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 700px) {
+            .sermon-selectors {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sermons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        div#sermons-grid.is-hidden,
+        #sermons-grid[hidden] {
+            display: none !important;
+        }
+
         .sermon-card-actions,
         .sermon-actions {
             display: flex;
@@ -33,17 +141,27 @@
             transition: all 0.2s ease;
         }
 
+        .select-sermon-btn.is-outline {
+            background: rgba(24, 20, 12, 0.85);
+            color: #f5d77f;
+        }
+
+        .select-sermon-btn.is-active {
+            outline: 2px solid #ffe28a;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
+        }
+
         .select-sermon-btn:hover {
             filter: brightness(1.08);
             transform: translateY(-1px);
         }
 
         .sermon-featured-card {
-            background: rgba(24, 20, 12, 0.88);
+            background: rgba(24, 20, 12, 0.9);
             border: 1px solid rgba(212, 175, 55, 0.45);
             border-radius: 14px;
-            padding: 20px;
-            margin-top: 14px;
+            padding: 22px;
+            margin-top: 12px;
         }
 
         .sermon-featured-card h2 {
@@ -116,19 +234,27 @@
 </head>
 
 <body>
-    <nav>
+    <script>
+      if (document.documentElement.classList.contains("light-mode")) {
+        document.body.classList.add("light-mode");
+      }
+    </script>
+    <nav aria-label="التنقل الرئيسي">
         <div class="into">
             <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
         </div>
 
-        <b>منـارة الكـنيسـة | للـخدمـات الكـنيـسيـة</b>
+        <b>
+            <span class="brand-main">منـارة الكـنيسـة</span>
+            <span class="brand-sub"> | للـخدمـات الكـنيـسيـة</span>
+        </b>
         <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
         <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
         <a href="favorites.html"><i class="fa-solid fa-bookmark"></i> المفضلة</a>
         <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
 
         <div class="dropdown">
-            <button class="dropbtn">
+            <button type="button" class="dropbtn" aria-expanded="false">
                 <h5><i class="fa-solid fa-gear"></i> الوضع</h5>
             </button>
             <div class="dropdown-content">
@@ -138,16 +264,44 @@
         </div>
 
         <div class="out">
-            <a href="login.html"><button>تسجيل الخروج</button></a>
+            <a href="login.html"><button type="button">تسجيل الخروج</button></a>
         </div>
     </nav>
 
+    <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mobile-drawer">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden></div>
+    <aside id="mobile-drawer" class="mobile-drawer" aria-label="قائمة التنقل للموبايل" aria-hidden="true">
+        <div class="mobile-drawer-header">
+            <b>منارة الكنيسة • 2027</b>
+            <button id="mobile-drawer-close" type="button" aria-label="إغلاق القائمة">×</button>
+        </div>
+        <div id="mobile-drawer-links" class="mobile-drawer-links"></div>
+        <div class="mobile-drawer-actions">
+            <button id="drawer-mode-toggle" type="button">
+                <i class="fa-solid fa-wifi"></i> <span id="drawer-mode-label">الوضع: أونلاين</span>
+            </button>
+            <button id="drawer-theme-toggle" type="button">
+                <i class="fa-solid fa-circle-half-stroke"></i> تبديل الوضع (فاتح / داكن)
+            </button>
+            <a id="drawer-logout-link" href="login.html" class="drawer-logout">تسجيل الخروج</a>
+        </div>
+    </aside>
+
     <div class="hero">
         <section class="sermons-container">
-            <div class="sermons-header">
-                <i class="fa-solid fa-video"></i>
-                <h1>العظات المرئية</h1>
-                <p>اختر ملقي العظة ثم اختر اسم العظة لمشاهدتها ومتابعة النقاط الرئيسية</p>
+            <div class="sermons-toolbar">
+                <h1><i class="fa-solid fa-video"></i> العظات المرئية</h1>
+                <div class="toolbar-actions">
+                    <button type="button" id="toggle-saved-sermons-btn" class="select-sermon-btn is-outline">
+                        <i class="fa-solid fa-bookmark"></i> العظات المحفوظة
+                    </button>
+                    <button type="button" id="toggle-all-sermons-btn" class="select-sermon-btn is-outline">
+                        <i class="fa-solid fa-border-all"></i> عرض الكروت
+                    </button>
+                </div>
             </div>
 
             <div class="sermon-selectors">
@@ -162,7 +316,7 @@
                 </div>
             </div>
 
-            <div class="sermons-grid" id="sermons-grid"></div>
+            <div class="sermons-grid is-hidden" id="sermons-grid"></div>
 
             <div class="sermon-viewer" id="sermon-viewer">
                 <div class="sermon-meta-row">
@@ -176,7 +330,7 @@
             </div>
         </section>
 
-        <section class="upload-section admin-only" style="display: none; max-width: 900px; margin: 24px auto; padding: 20px; background: #1a1712; border: 1px solid #d4af37; border-radius: 12px;">
+        <section class="upload-section admin-only" style="display: none; max-width: 1100px; margin: 24px auto; padding: 20px; background: #1a1712; border: 1px solid #d4af37; border-radius: 12px;">
             <h3 style="margin-bottom: 14px; color: #f5d77f;">
                 <i class="fa-solid fa-cloud-arrow-up"></i> إضافة عظة جديدة (رفع فيديو أو رابط يوتيوب)
             </h3>
