@@ -14,7 +14,7 @@
       })();
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
-    <link rel="stylesheet" href="home.css?v=4">
+    <link rel="stylesheet" href="home.css?v=5">
     <style>
       .nativity-banner.nativity-hero-overlay { flex-direction: row; align-items: stretch; gap: 10px; padding: 10px; min-height: 0; }
       .nativity-banner .nativity-content { order: 1; flex: 0 0 44%; max-width: none; box-sizing: border-box; justify-content: center; }
@@ -28,6 +28,40 @@
         .nativity-banner .nativity-content { order: 2; flex: none; }
         .nativity-banner .nativity-bg-img { order: 1; flex: none; width: 100%; min-height: 0; aspect-ratio: 16 / 9; }
         .nativity-bell-badge { display: none; }
+      }
+
+      /* منع قص العنوان في الهيدر وإخفاء أي عناصر تثبيت/وضع قديمة */
+      nav,
+      nav .into,
+      nav b {
+        min-width: 0;
+      }
+      nav b {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #install-app-fab,
+      #install-pwa-fab,
+      #download-audio-fab,
+      #drawer-mode-toggle,
+      .floating-actions,
+      .fab-download,
+      .offline-download-btn,
+      [data-offline-download] {
+        display: none !important;
+      }
+      @media (max-width: 768px) {
+        nav .brand-sub {
+          display: none;
+        }
+        nav b {
+          font-size: 0.95rem;
+          max-width: 58vw;
+        }
       }
     </style>
     <title>منارة الكنيسة | عيد ميلاد مجيد 2027</title>
@@ -44,7 +78,10 @@
             <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
         </div>
 
-        <b>منـارة الكـنيسـة | للـخدمـات الكـنيـسيـة</b>
+        <b>
+            <span class="brand-main">منـارة الكـنيسـة</span>
+            <span class="brand-sub"> | للـخدمـات الكـنيـسيـة</span>
+        </b>
 
         <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
         <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
@@ -61,10 +98,6 @@
                 <a href="#" id="light-mode"><i class="fa-solid fa-sun"></i> الفاتح</a>
             </div>
         </div>
-
-        <div class="out">
-            <a href="login.html"><button type="button"><b>تسجيل الخروج</b></button></a>
-        </div>
     </nav>
 
     <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mobile-drawer">
@@ -79,25 +112,11 @@
         </div>
         <div id="mobile-drawer-links" class="mobile-drawer-links"></div>
         <div class="mobile-drawer-actions">
-            <button id="drawer-mode-toggle" type="button">
-                <i class="fa-solid fa-wifi"></i> <span id="drawer-mode-label">الوضع: أونلاين</span>
-            </button>
             <button id="drawer-theme-toggle" type="button">
                 <i class="fa-solid fa-circle-half-stroke"></i> تبديل الوضع (فاتح / داكن)
             </button>
-            <a id="drawer-logout-link" href="login.html" class="drawer-logout">تسجيل الخروج</a>
         </div>
     </aside>
-
-    <!-- أزرار دائرية جانبية: الأحمر لتحميل حزم الأوفلاين + الذهبي للتثبيت -->
-    <div class="floating-actions" aria-label="إجراءات سريعة">
-        <button id="download-audio-fab" class="action-fab" type="button" aria-label="تحميل الصوتيات وحزم الأوفلاين" title="تحميل الصوتيات وحزم الأوفلاين">
-            <i class="fa-solid fa-cloud-arrow-down"></i>
-        </button>
-        <button id="install-app-fab" class="action-fab action-fab-primary" type="button" aria-label="تثبيت التطبيق" title="تثبيت التطبيق">
-            <i class="fa-solid fa-download"></i>
-        </button>
-    </div>
 
     <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
 
@@ -123,7 +142,6 @@
 </svg></div>
             <section class="side-spotlight" aria-label="تهنئة عيد الميلاد 2027">
                 <div id="nativity-season-banner" class="nativity-banner nativity-hero-overlay" role="region" aria-label="تهنئة عيد الميلاد المجيد 2027">
-                    <!-- تأكد من وجود الملف بنفس الاسم في مجلد home.html أو عدّله لاسم الصورة الفعلي -->
                     <img src="مزود البقر.jpg" alt="مشهد الميلاد والملائكة والنجمة" class="nativity-bg-img">
 
                     <div class="nativity-scrim" aria-hidden="true"></div>
@@ -133,34 +151,35 @@
                     </span>
 
                     <div class="nativity-content">
-    <h1 class="nativity-year-title"><span>2027</span> <small>ميلادياً</small></h1>
-    <div class="nativity-top">
-        <span id="nativity-badge" class="nativity-badge">عيد ميلاد مجيد 2027</span>
-        <span id="nativity-countdown" class="nativity-countdown"></span>
-    </div>
+                        <h1 class="nativity-year-title"><span>2027</span> <small>ميلادياً</small></h1>
+                        <div class="nativity-top">
+                            <span id="nativity-badge" class="nativity-badge">عيد ميلاد مجيد 2027</span>
+                            <span id="nativity-countdown" class="nativity-countdown"></span>
+                        </div>
 
-    <p id="nativity-greeting" class="nativity-greeting">
-        أهلاً بكم في منارة الكنيسة — عيد ميلاد مجيد وسنة 2027 مليئة بالسلام والفرح والبركة.
-    </p>
+                        <p id="nativity-greeting" class="nativity-greeting">
+                            أهلاً بكم في منارة الكنيسة — عيد ميلاد مجيد وسنة 2027 مليئة بالسلام والفرح والبركة.
+                        </p>
 
-    <blockquote class="nativity-verse">
-        «وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ» (لوقا ٢: ١١)
-    </blockquote>
+                        <blockquote class="nativity-verse">
+                            «وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ» (لوقا ٢: ١١)
+                        </blockquote>
 
-    <div class="nativity-audio">
-        <audio id="starHymnAudio" src="audio/star-shining.mp3" preload="metadata"></audio>
-        <button id="starHymnToggle" type="button">
-            <i class="fa-solid fa-play"></i> تشغيل: نجم أشرق في المشارق
-        </button>
-        <label class="nativity-audio-option">
-            <input id="starHymnFull" type="checkbox" />
-            <span>تشغيل للآخر</span>
-        </label>
-        <span id="starHymnStatus" class="nativity-audio-status" aria-live="polite"></span>
-    </div>
+                        <div class="nativity-audio">
+                            <audio id="starHymnAudio" src="audio/star-shining.mp3" preload="metadata"></audio>
+                            <button id="starHymnToggle" type="button">
+                                <i class="fa-solid fa-play"></i> تشغيل: نجم أشرق في المشارق
+                            </button>
+                            <label class="nativity-audio-option">
+                                <input id="starHymnFull" type="checkbox" />
+                                <span>تشغيل للآخر</span>
+                            </label>
+                            <span id="starHymnStatus" class="nativity-audio-status" aria-live="polite"></span>
+                        </div>
 
-    <p class="nativity-credit" dir="ltr"><i class="fa-solid fa-user-gear"></i> Eng-Andrew Ayman</p>
-</div>
+                        <p class="nativity-credit" dir="ltr"><i class="fa-solid fa-user-gear"></i> Eng-Andrew Ayman</p>
+                    </div>
+                </div>
             </section>
 
 <div class="xmas-side xmas-trees" aria-hidden="true">
