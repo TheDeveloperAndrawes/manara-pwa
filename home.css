@@ -1052,3 +1052,56 @@ body.light-mode .hero::before {
     justify-content: center !important;
   }
 }
+
+@media (max-width: 768px) {
+  /* ضبط زرار المنيو (الثلاث شرط الحمراء) جوه الشاشة */
+  #mobile-menu-btn,
+  .mobile-menu-btn,
+  .hamburger,
+  .menu-toggle {
+    position: fixed !important; /* أو static لو جوه nav */
+    top: 10px !important;
+    left: 12px !important;
+    right: auto !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    z-index: 10050 !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    border-radius: 10px !important;
+    background: rgba(20, 17, 12, 0.92) !important;
+    border: 1px solid rgba(212, 175, 55, 0.55) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* لو المنيو عبارة عن خطوط/SVG/أيقونة */
+  #mobile-menu-btn span,
+  .mobile-menu-btn span,
+  .hamburger span {
+    display: block !important;
+    width: 22px !important;
+    height: 3px !important;
+    border-radius: 999px !important;
+    background: #ff2b2b !important;
+  }
+
+  #mobile-menu-btn svg,
+  .mobile-menu-btn svg,
+  #mobile-menu-btn i,
+  .mobile-menu-btn i {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 1.25rem !important;
+    color: #ff2b2b !important;
+  }
+
+  /* لو عايز تخلي الزرار جوه الـ nav نفسه بدل fixed (أأمن مع الـ scroll) */
+  nav {
+    padding-left: 58px !important;
+  }
+}
