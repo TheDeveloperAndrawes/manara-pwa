@@ -3,12 +3,11 @@ const AUDIO = "manara-audio-v3";
 
 // الملفات الأساسية المؤكدة لتسريع التحميل والعمل Offline
 const CORE_ASSETS = [
-  "/",
-  "/index.html",
   "/login.html",
   "/home.html",
   "/dashboard.html",
   "/agpeya.html",
+  "/agpeya.js",
   "/bible.html",
   "/calendar.html",
   "/favorites.html",
@@ -17,6 +16,7 @@ const CORE_ASSETS = [
   "/kholagy.html",
   "/liturgies.html",
   "/sermons.html",
+  "/sermons.js",
   "/synaxarium.html",
   "/coptic-hymns.html",
   "/about-dev.html",
@@ -35,11 +35,8 @@ const CORE_ASSETS = [
   "/coptic-hymns.css",
   "/about-dev.css",
   "/auth-session.js",
+  "/favorites.js",
   "/pwa.js",
-  "/home.js",
-  "/sermons.js",
-  "/agpeya.js",
-  "/bible.js",
   "/manifest.json",
   "/vercel.json",
   "/audio-manifest.json",
@@ -50,24 +47,66 @@ const CORE_ASSETS = [
   "/icons/icon-512.png"
 ];
 
+function isAgpeyaRequest(url) {
+  return (
+    url.pathname.includes("agpeya") ||
+    url.pathname.includes("audio-manifest") ||
+    url.pathname.startsWith("/api/agpeya")
+  );
+}
+
+async function precacheAudioManifest(audioCache) {
+  try {
+    const res = await fetch("/audio-manifest.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const urls = new Set();
+
+    const collect = (val) => {
+      if (!val) return;
+      if (typeof val === "string" && (val.endsWith(".mp3") || val.includes("/audio/"))) {
+        urls.add(val.startsWith("http") ? val : val.startsWith("/") ? val : `/${val}`);
+      } else if (Array.isArray(val)) {
+        val.forEach(collect);
+      } else if (typeof val === "object") {
+        Object.values(val).forEach(collect);
+      }
+    };
+
+    collect(data);
+
+    await Promise.allSettled(
+      [...urls].map(async (u) => {
+        try {
+          const r = await fetch(u);
+          if (r && r.ok) await audioCache.put(u, r);
+        } catch (_) {}
+      })
+    );
+  } catch (_) {}
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then(async (cache) => {
+    (async () => {
+      const staticCache = await caches.open(CACHE);
+      const audioCache = await caches.open(AUDIO);
+
       await Promise.allSettled(
         CORE_ASSETS.map(async (url) => {
           try {
             const res = await fetch(url, { cache: "no-cache" });
-            if (res.ok) {
-              await cache.put(url, res);
+            if (res && res.ok) {
+              await staticCache.put(url, res);
             }
-          } catch (_) {
-            // تجاهل أي ملف يفشل وقت التثبيت حتى لا يعطل الـ SW
-          }
+          } catch (_) {}
         })
       );
-    })
+
+      await precacheAudioManifest(audioCache);
+      await self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -85,35 +124,26 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// دعم أوامر من pwa.js (تفعيل فوري أو كاش صوت محدد عند التشغيل)
-self.addEventListener("message", (event) => {
-  const data = event.data || {};
-  if (data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
-  if (data.type === "CACHE_AUDIO" && typeof data.url === "string") {
-    event.waitUntil(
-      caches.open(AUDIO).then(async (cache) => {
-        const exists = await cache.match(data.url, { ignoreSearch: true });
-        if (exists) return;
-        const res = await fetch(data.url);
-        if (res.ok) await cache.put(data.url, res);
-      }).catch(() => {})
-    );
-  }
-});
-
 async function handleAudio(req, event) {
   const audioCache = await caches.open(AUDIO);
   let cached = await audioCache.match(req.url, { ignoreSearch: true });
 
   if (!cached) {
-    const networkRes = await fetch(req);
-    // حفظ الملف الكامل فقط (200) لتفادي تخزين أجزاء ناقصة (206)
-    if (networkRes && networkRes.ok && networkRes.status === 200) {
-      event.waitUntil(audioCache.put(req.url, networkRes.clone()));
+    try {
+      const networkRes = await fetch(req);
+      if (networkRes && (networkRes.ok || networkRes.type === "opaque")) {
+        if (networkRes.status === 200) {
+          event.waitUntil(audioCache.put(req.url, networkRes.clone()).catch(() => {}));
+        }
+        return networkRes;
+      }
+      throw new Error("Audio fetch failed");
+    } catch (_) {
+      cached = await audioCache.match(req, { ignoreSearch: true });
+      if (!cached) {
+        return new Response("Audio offline", { status: 503, statusText: "Service Unavailable" });
+      }
     }
-    return networkRes;
   }
 
   const rangeHeader = req.headers.get("range");
@@ -153,13 +183,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   if (req.method !== "GET" || !url.protocol.startsWith("http")) return;
-  if (url.pathname.startsWith("/api/")) return;
-
-  // ملفات الصوت MP3
-  if (url.pathname.endsWith(".mp3")) {
-    event.respondWith(handleAudio(req, event));
-    return;
-  }
 
   // تجنب كاش ملف الـ Service Worker نفسه
   if (url.pathname === "/sw.js") {
@@ -167,23 +190,64 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // ملفات الصوت MP3 أو مسارات الأجبية الصوتية
+  if (url.pathname.endsWith(".mp3") || url.pathname.includes("/audio/")) {
+    event.respondWith(handleAudio(req, event));
+    return;
+  }
+
+  // طلبات API الخاصة بالأجبية فقط: Network First مع Cache Fallback
+  if (url.pathname.startsWith("/api/agpeya")) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) {
+            cache.put(req, res.clone()).catch(() => {});
+            cache.put(new Request(url.pathname), res.clone()).catch(() => {});
+          }
+          return res;
+        } catch (_) {
+          return (
+            (await cache.match(req)) ||
+            (await cache.match(req, { ignoreSearch: true })) ||
+            (await cache.match(new Request(url.pathname))) ||
+            new Response(JSON.stringify({ offline: true, hours: [] }), {
+              status: 200,
+              headers: { "Content-Type": "application/json; charset=utf-8" }
+            })
+          );
+        }
+      })
+    );
+    return;
+  }
+
+  // باقي الـ API
+  if (url.pathname.startsWith("/api/")) return;
+
   // Network First مع حفظ نسخة محدثة في الكاش والرجوع للكاش عند انقطاع النت
   event.respondWith(
     fetch(req)
       .then((res) => {
         if (res && (res.ok || res.type === "opaque") && url.origin === self.location.origin) {
           const copy = res.clone();
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(req, copy)));
+          const targetCache = isAgpeyaRequest(url) ? CACHE : CACHE;
+          event.waitUntil(
+            caches.open(targetCache).then((cache) => cache.put(req, copy).catch(() => {}))
+          );
         }
         return res;
       })
       .catch(async () => {
+        const cache = await caches.open(CACHE);
         const cached =
-          (await caches.match(req, { ignoreSearch: url.origin === self.location.origin })) ||
-          (req.mode === "navigate"
-            ? (await caches.match("/home.html")) || (await caches.match("/login.html"))
-            : null);
+          (await cache.match(req)) ||
+          (await cache.match(req, { ignoreSearch: true })) ||
+          (req.mode === "navigate" ? await cache.match("/agpeya.html") : null) ||
+          (req.mode === "navigate" ? await cache.match("/home.html") : null) ||
+          (req.mode === "navigate" ? await cache.match("/login.html") : null);
         return cached || new Response("Offline", { status: 503, statusText: "Service Unavailable" });
       })
   );
-});
+}); 
