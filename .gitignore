@@ -1,4 +1,4 @@
-backend/node_modules/ 
-*.mp3
-
-!audio/**/*.mp3
+.vercel/
+.gradle/
+build/
+*.mp4

@@ -3,12 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("theme") === "light") {
+            document.documentElement.classList.add("light-mode");
+            if (document.body) document.body.classList.add("light-mode");
+          }
+        } catch (_) {}
+      })();
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
-    <link rel="stylesheet" href="home.css">
-    <title>منارة الكنيسة | للخدمات الكنسية</title>
+    <link rel="stylesheet" href="home.css?v=4">
+    <style>
+      .nativity-banner.nativity-hero-overlay { flex-direction: row; align-items: stretch; gap: 10px; padding: 10px; min-height: 0; }
+      .nativity-banner .nativity-content { order: 1; flex: 0 0 44%; max-width: none; box-sizing: border-box; justify-content: center; }
+      .nativity-banner .nativity-bg-img { order: 2; position: static; flex: 1; min-width: 0; height: auto; min-height: 330px; width: 0; object-fit: cover; object-position: center; border-radius: 16px; }
+      .nativity-scrim { display: none; }
+      .nativity-content .nativity-year-title { font-size: 2rem; }
+      body.light-mode .nativity-content .nativity-year-title { color: #8a6410; text-shadow: none; }
+      @media (min-width: 901px) { .hero { padding-top: 70px; } .home-layout { gap: 14px; } }
+      @media (max-width: 900px) {
+        .nativity-banner.nativity-hero-overlay { flex-direction: column; min-height: 0; }
+        .nativity-banner .nativity-content { order: 2; flex: none; }
+        .nativity-banner .nativity-bg-img { order: 1; flex: none; width: 100%; min-height: 0; aspect-ratio: 16 / 9; }
+        .nativity-bell-badge { display: none; }
+      }
+    </style>
+    <title>منارة الكنيسة | عيد ميلاد مجيد 2027</title>
+    <link rel="manifest" href="/manifest.json">
 </head>
 <body>
-    <nav>
+    <script>
+      if (document.documentElement.classList.contains("light-mode")) {
+        document.body.classList.add("light-mode");
+      }
+    </script>
+    <nav aria-label="التنقل الرئيسي">
         <div class="into">
             <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة">
         </div>
@@ -22,7 +53,7 @@
         <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
 
         <div class="dropdown">
-            <button class="dropbtn">
+            <button type="button" class="dropbtn" aria-expanded="false">
                 <h5><i class="fa-solid fa-gear"></i> الوضع</h5>
             </button>
             <div class="dropdown-content">
@@ -32,110 +63,209 @@
         </div>
 
         <div class="out">
-            <a href="log in.html"><button><b>تسجيل الخروج</b></button></a>
+            <a href="login.html"><button type="button"><b>تسجيل الخروج</b></button></a>
         </div>
     </nav>
 
-    <div class="hero">
-        <section class="daily-verse-card">
-            <div class="verse-header">
-                <h2>آية اليوم</h2>
-            </div>
+    <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mobile-drawer">
+        <i class="fa-solid fa-bars"></i>
+    </button>
 
-            <p id="verse-text" class="verse-text">جاري تحميل الآية...</p>
-            <span id="verse-ref" class="verse-ref"></span>
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden></div>
+    <aside id="mobile-drawer" class="mobile-drawer" aria-label="قائمة التنقل للموبايل" aria-hidden="true">
+        <div class="mobile-drawer-header">
+            <b>منارة الكنيسة • 2027</b>
+            <button id="mobile-drawer-close" type="button" aria-label="إغلاق القائمة">×</button>
+        </div>
+        <div id="mobile-drawer-links" class="mobile-drawer-links"></div>
+        <div class="mobile-drawer-actions">
+            <button id="drawer-mode-toggle" type="button">
+                <i class="fa-solid fa-wifi"></i> <span id="drawer-mode-label">الوضع: أونلاين</span>
+            </button>
+            <button id="drawer-theme-toggle" type="button">
+                <i class="fa-solid fa-circle-half-stroke"></i> تبديل الوضع (فاتح / داكن)
+            </button>
+            <a id="drawer-logout-link" href="login.html" class="drawer-logout">تسجيل الخروج</a>
+        </div>
+    </aside>
 
-            <div class="verse-actions">
-                <button id="new-verse-btn"><i class="fa-solid fa-rotate"></i> آية أخرى</button>
-                <button id="copy-verse-btn"><i class="fa-regular fa-copy"></i> نسخ الآية</button>
-            </div>
-        </section>
-
-        <section class="services-grid">
-            <a href="katamaros.html" class="services-card1">
-                <h3><i class="fa-solid fa-book-bookmark"></i> القطمارس</h3>
-                <img src="القطمارس.jpg" alt="القطمارس">
-                <p>(القراءات اليومية من الكتاب المقدس في الكنيسة)</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-
-            <a href="bible.html" class="services-card">
-                <h3><i class="fa-solid fa-book-bible"></i> الكتاب المقدس</h3>
-                <img src="الكتاب المقدس.jpg" alt="الكتاب المقدس">
-                <p>مجموع الأسفار الإلهية المكونة للعهدين القديم والجديد</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-
-            <a href="synaxarium.html" class="services-card">
-                <h3><i class="fa-solid fa-scroll"></i> السنكسار</h3>
-                <img src="السنسكار.jpg" alt="السنكسار">
-                <p>(سير القديسين والشهداء المرتب حسب أيام السنة القبطية)</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-
-            <a href="agpeya.html" class="services-card">
-                <h3><i class="fa-solid fa-book-open"></i> الأجبية والمزامير</h3>
-                <img src="الاجبية المقدسة.jpeg" alt="الأجبية والمزامير">
-                <p>سبع صلوات نهارية وليلية مرتبة زمنيًا</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-
-            <a href="liturgies.html" class="services-card">
-                <h3><i class="fa-solid fa-church"></i> القداسات الإلهية الكاملة</h3>
-                <img src="القداس.jpg" alt="القداسات الإلهية الكاملة">
-                <p>القداس الباسيلي والكيرلسي والغريغوري <br>(صوت وفيديو)</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-            <a href="kholagy.html" class="services-card">
-                <h3><i class="fa-solid fa-book-bible"></i> الخولاجي المقدس</h3>
-                <img src="الخولاجي المقدس.jpg" alt="الخولاجي المقدس">
-                <p>نصوص وصلوات القداسات الإلهية ورفع البخور كاملة</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-            <a href="praises.html" class="services-card5">
-                <h3><i class="fa-solid fa-hands-praying"></i> التمجيد والمدائح</h3>
-                <img src= "مدائح jpeg.jpeg" alt="التمجيد والمدائح">
-                <p>تماجيد القديسين والشهداء ومدائح السيدة العذراء</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-            <a href="occasions.html" class="services-card">
-                <h3><i class="fa-solid fa-calendar-days"></i> المناسبات والأعياد</h3>
-                <img src="الاعياد.jpeg" alt="المناسبات والأعياد الكنسية">
-                
-                <p>صلوات وقراءات أسبوع الآلام، شهر كيهك، وقداس عيد القيامة</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-
-            <a href="coptic-hymns.html" class="services-card5">
-                <h3><i class="fa-solid fa-music"></i> الألحان القبطية</h3>
-                <img src="الالحان القبطية.jpg" alt="الألحان القبطية">
-                <p>التراث التسبيحي الروحي الذي حفظته الكنيسة القبطية</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-
-            <a href="hymns-songs.html" class="services-card6">
-                <h3><i class="fa-solid fa-music"></i> ترانيم</h3>
-                <img src="ترانيم.jpg" alt="ترانيم">
-                <p>لو محتاج لحظة هدوء في وسط زحمة اليوم، اسمع ترنيمة</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-
-            <a href="sermons.html" class="services-card5">
-                <h3><i class="fa-solid fa-video"></i> عظات</h3>
-                <img src="عظات.jpg" alt="عظات">
-                <p>هي إجابة لكل أسئلتك وتشجيع عملي لحياتك</p>
-                <button type="button">أضغط هنا</button>
-            </a>
-            <a href="games.html" class="services-card6">
-                <h3><i class="fa-solid fa-gamepad"></i> ألعاب ومسابقات</h3>
-                <img src="مسابقات.jpg" alt="ألعاب ومسابقات كنسية">
-                <p>اختبر معلوماتك في الكتاب المقدس والطقوس والألحان</p>
-                <button type="button">ابدأ اللعب</button>
-            </a>
-        </section>
+    <!-- أزرار دائرية جانبية: الأحمر لتحميل حزم الأوفلاين + الذهبي للتثبيت -->
+    <div class="floating-actions" aria-label="إجراءات سريعة">
+        <button id="download-audio-fab" class="action-fab" type="button" aria-label="تحميل الصوتيات وحزم الأوفلاين" title="تحميل الصوتيات وحزم الأوفلاين">
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+        </button>
+        <button id="install-app-fab" class="action-fab action-fab-primary" type="button" aria-label="تثبيت التطبيق" title="تثبيت التطبيق">
+            <i class="fa-solid fa-download"></i>
+        </button>
     </div>
 
+    <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+    <main class="hero">
+        <div class="home-layout">
+            <div class="xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="season-row">
+<div class="xmas-side xmas-santa" aria-hidden="true">
+<svg viewBox="0 0 200 300" width="140" height="210">
+<ellipse cx="100" cy="288" rx="80" ry="10" fill="#000" opacity=".25"/>
+<path d="M62 255h32v30H50q0-18 12-18zM106 255h32l0 12q12 0 12 18h-44z" fill="#231a16"/>
+<path d="M55 145Q100 120 145 145L158 262H42Z" fill="#c62828"/>
+<path d="M58 150L24 205l18 14 30-38z" fill="#c62828"/><circle cx="31" cy="218" r="13" fill="#2e7d32"/>
+<g class="santa-wave"><path d="M140 150l38-50-17-15-37 48z" fill="#c62828"/><path d="M158 82l24 21" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle cx="179" cy="82" r="14" fill="#2e7d32"/></g>
+<path d="M91 150h18v106H91zM40 250h120v16H40z" fill="#fff"/>
+<rect x="46" y="208" width="108" height="18" fill="#231a16"/><rect x="87" y="205" width="26" height="24" rx="3" fill="none" stroke="#ffd45a" stroke-width="5"/>
+<circle cx="100" cy="95" r="38" fill="#f2c29b"/>
+<path d="M62 98q4 72 38 76 34-4 38-76-18 24-38 14-20 10-38-14z" fill="#fff"/>
+<circle cx="86" cy="90" r="4" fill="#231a16"/><circle cx="114" cy="90" r="4" fill="#231a16"/>
+<circle cx="100" cy="103" r="8" fill="#e89478"/><path d="M100 110q-18-8-28 6 18 10 28-1 10 11 28 1-10-14-28-6z" fill="#f1f1f1"/>
+<path d="M62 70Q80 10 128 20q34 10 36 56l-20-22-6 16z" fill="#c62828"/>
+<rect x="58" y="62" width="84" height="17" rx="8" fill="#fff"/><circle cx="164" cy="78" r="12" fill="#fff"/>
+</svg></div>
+            <section class="side-spotlight" aria-label="تهنئة عيد الميلاد 2027">
+                <div id="nativity-season-banner" class="nativity-banner nativity-hero-overlay" role="region" aria-label="تهنئة عيد الميلاد المجيد 2027">
+                    <!-- تأكد من وجود الملف بنفس الاسم في مجلد home.html أو عدّله لاسم الصورة الفعلي -->
+                    <img src="مزود البقر.jpg" alt="مشهد الميلاد والملائكة والنجمة" class="nativity-bg-img">
+
+                    <div class="nativity-scrim" aria-hidden="true"></div>
+
+                    <span class="nativity-bell-badge" aria-hidden="true">
+                        <i class="fa-solid fa-bell"></i>
+                    </span>
+
+                    <div class="nativity-content">
+    <h1 class="nativity-year-title"><span>2027</span> <small>ميلادياً</small></h1>
+    <div class="nativity-top">
+        <span id="nativity-badge" class="nativity-badge">عيد ميلاد مجيد 2027</span>
+        <span id="nativity-countdown" class="nativity-countdown"></span>
+    </div>
+
+    <p id="nativity-greeting" class="nativity-greeting">
+        أهلاً بكم في منارة الكنيسة — عيد ميلاد مجيد وسنة 2027 مليئة بالسلام والفرح والبركة.
+    </p>
+
+    <blockquote class="nativity-verse">
+        «وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ» (لوقا ٢: ١١)
+    </blockquote>
+
+    <div class="nativity-audio">
+        <audio id="starHymnAudio" src="audio/star-shining.mp3" preload="metadata"></audio>
+        <button id="starHymnToggle" type="button">
+            <i class="fa-solid fa-play"></i> تشغيل: نجم أشرق في المشارق
+        </button>
+        <label class="nativity-audio-option">
+            <input id="starHymnFull" type="checkbox" />
+            <span>تشغيل للآخر</span>
+        </label>
+        <span id="starHymnStatus" class="nativity-audio-status" aria-live="polite"></span>
+    </div>
+
+    <p class="nativity-credit" dir="ltr"><i class="fa-solid fa-user-gear"></i> Eng-Andrew Ayman</p>
+</div>
+            </section>
+
+<div class="xmas-side xmas-trees" aria-hidden="true">
+<svg viewBox="0 0 220 300" width="140" height="191">
+<defs><g id="xtree"><rect x="51" y="180" width="18" height="30" fill="#6d4c32"/>
+<path d="M60 25L95 80H78l32 50H90l28 52H2l28-52H10l32-50H25z" fill="#1f6b3a"/>
+<path d="M60 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" fill="#ffd45a"/>
+<circle class="bulb" cx="52" cy="70" r="5" fill="#ff5252"/><circle class="bulb b2" cx="72" cy="105" r="5" fill="#ffd45a"/><circle class="bulb" cx="42" cy="125" r="5" fill="#64b5f6"/><circle class="bulb b2" cx="85" cy="155" r="5" fill="#ff5252"/><circle class="bulb" cx="35" cy="165" r="5" fill="#ffd45a"/><circle class="bulb b2" cx="60" cy="145" r="5" fill="#fff"/></g></defs>
+<ellipse cx="110" cy="290" rx="105" ry="9" fill="#000" opacity=".25"/>
+<use href="#xtree" transform="translate(0 40) scale(1.18)"/>
+<use href="#xtree" transform="translate(112 135) scale(.73)"/>
+<path d="M135 262h38v28h-38z" fill="#c62828"/><path d="M151 262h7v28h-7z" fill="#ffd45a"/>
+</svg></div>
+            </div>
+
+            <section class="services-grid" aria-label="الخدمات الكنسية">
+                <a href="katamaros.html" class="services-card1">
+                    <h3><i class="fa-solid fa-book-bookmark"></i> القطمارس</h3>
+                    <img src="القطمارس.jpg" alt="القطمارس">
+                    <p>(القراءات اليومية من الكتاب المقدس في الكنيسة)</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="bible.html" class="services-card">
+                    <h3><i class="fa-solid fa-book-bible"></i> الكتاب المقدس</h3>
+                    <img src="الكتاب المقدس.jpg" alt="الكتاب المقدس">
+                    <p>مجموع الأسفار الإلهية المكونة للعهدين القديم والجديد</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="synaxarium.html" class="services-card">
+                    <h3><i class="fa-solid fa-scroll"></i> السنكسار</h3>
+                    <img src="السنسكار.jpg" alt="السنكسار">
+                    <p>(سير القديسين والشهداء المرتب حسب أيام السنة القبطية)</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="agpeya.html" class="services-card">
+                    <h3><i class="fa-solid fa-book-open"></i> الأجبية والمزامير</h3>
+                    <img src="الاجبية المقدسة.jpeg" alt="الأجبية والمزامير">
+                    <p>سبع صلوات نهارية وليلية مرتبة زمنيًا</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="liturgies.html" class="services-card">
+                    <h3><i class="fa-solid fa-church"></i> القداسات الإلهية الكاملة</h3>
+                    <img src="القداس.jpg" alt="القداسات الإلهية الكاملة">
+                    <p>القداس الباسيلي والكيرلسي والغريغوري <br>(صوت وفيديو)</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="kholagy.html" class="services-card">
+                    <h3><i class="fa-solid fa-book-bible"></i> الخولاجي المقدس</h3>
+                    <img src="الخولاجي المقدس.jpg" alt="الخولاجي المقدس">
+                    <p>نصوص وصلوات القداسات الإلهية ورفع البخور كاملة</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="soon.html" class="services-card5">
+                    <h3><i class="fa-solid fa-hands-praying"></i> التمجيد والمدائح</h3>
+                    <img src="مدائح jpeg.jpeg" alt="التمجيد والمدائح">
+                    <p>تماجيد القديسين والشهداء ومدائح السيدة العذراء</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="soon.html" class="services-card">
+                    <h3><i class="fa-solid fa-calendar-days"></i> المناسبات والأعياد</h3>
+                    <img src="الاعياد.jpeg" alt="المناسبات والأعياد الكنسية">
+                    <p>صلوات وقراءات أسبوع الآلام، شهر كيهك، وقداس عيد القيامة</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="coptic-hymns.html" class="services-card5">
+                    <h3><i class="fa-solid fa-music"></i> الألحان القبطية</h3>
+                    <img src="الالحان القبطية.jpg" alt="الألحان القبطية">
+                    <p>التراث التسبيحي الروحي الذي حفظته الكنيسة القبطية</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="hymns-songs.html" class="services-card6">
+                    <h3><i class="fa-solid fa-music"></i> ترانيم</h3>
+                    <img src="ترانيم.jpg" alt="ترانيم">
+                    <p>لو محتاج لحظة هدوء في وسط زحمة اليوم، اسمع ترنيمة</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="sermons.html" class="services-card5">
+                    <h3><i class="fa-solid fa-video"></i> عظات</h3>
+                    <img src="عظات.jpg" alt="عظات">
+                    <p>هي إجابة لكل أسئلتك وتشجيع عملي لحياتك</p>
+                    <span class="card-cta" aria-hidden="true">اضغط هنا</span>
+                </a>
+
+                <a href="games.html" class="services-card6">
+                    <h3><i class="fa-solid fa-gamepad"></i> ألعاب ومسابقات</h3>
+                    <img src="مسابقات.jpg" alt="ألعاب ومسابقات كنسية">
+                    <p>اختبر معلوماتك في الكتاب المقدس والطقوس والألحان</p>
+                    <span class="card-cta" aria-hidden="true">ابدأ اللعب</span>
+                </a>
+            </section>
+        </div>
+    </main>
+
     <script src="auth-session.js"></script>
-    <script src="home.js"></script>
+    <script src="home.js?v=2"></script>
+    <script src="/pwa.js" defer></script>
 </body>
 </html>

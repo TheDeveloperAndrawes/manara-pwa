@@ -10,6 +10,32 @@
     --ag-border: rgba(212, 175, 55, 0.38);
     --ag-font-size: 1.08rem;
 }
+/* السطر أو المقطع النشط مع الصوت */
+.prayer-line,
+.prayer-section[data-part-id] {
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.prayer-line.is-active-audio,
+.prayer-section.is-active-audio {
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(180, 120, 20, 0.95), rgba(130, 75, 10, 0.9));
+  box-shadow: 0 4px 16px rgba(180, 120, 20, 0.25);
+  transform: translateX(-4px); /* مناسب للعربي؛ استخدم 4px للإنجليزي */
+  font-weight: 700;
+}
+
+/* اختياري: تعتيم خفيف للأسطر غير النشطة أثناء التشغيل */
+.audio-sync-enabled .prayer-line:not(.is-active-audio),
+.audio-sync-enabled .prayer-section:not(.is-active-audio) {
+  opacity: 0.55;
+}
 body.light-mode {
     --ag-bg: #f6f1e4;
     --ag-panel: #fffdf8;

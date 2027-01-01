@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الألعاب المسيحية — منارة الكنيسة</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+  <script>
+    (() => {
+      try {
+        const saved =
+          localStorage.getItem("theme") ||
+          localStorage.getItem("agpeya_theme") ||
+          localStorage.getItem("selected-theme");
+        document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+      } catch (_) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #141210;
+      --bg-glow: radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.15), transparent 58%);
+      --nav-bg: #191716;
+      --card: #1a1816;
+      --card-elev: #23201c;
+      --text: #ece8de;
+      --muted: #b5ad9c;
+      --gold: #d4af37;
+      --gold-bright: #ffe38e;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-border: rgba(212, 175, 55, 0.34);
+      --ink-on-gold: #151310;
+      --border: rgba(255, 255, 255, 0.09);
+      --ok: #38c172;
+      --bad: #f05252;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f2e7;
+      --bg-glow: radial-gradient(circle at 50% -10%, rgba(161, 122, 18, 0.12), transparent 58%);
+      --nav-bg: rgba(255, 252, 245, 0.96);
+      --card: #fffdf8;
+      --card-elev: #f3ede0;
+      --text: #1f1b14;
+      --muted: #6b604d;
+      --gold: #9e7614;
+      --gold-bright: #785306;
+      --gold-soft: rgba(158, 118, 20, 0.13);
+      --gold-border: rgba(158, 118, 20, 0.38);
+      --ink-on-gold: #ffffff;
+      --border: rgba(31, 27, 20, 0.12);
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --shadow: 0 10px 26px rgba(31, 27, 20, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg-glow), var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .manara-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 24px;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--gold-border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    .manara-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+    .manara-brand img { height: 38px; width: auto; display: block; }
+    .manara-brand b { color: var(--gold); font-size: 17px; white-space: nowrap; }
+
+    .manara-links { display: flex; align-items: center; gap: 36px; flex-wrap: nowrap; }
+    .manara-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 600;
+      padding: 8px 2px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.2s ease;
+    }
+    .manara-links a:hover { color: var(--gold); }
+
+    .manara-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .manara-dropdown { position: relative; display: inline-block; }
+    .manara-dropbtn {
+      background: #ffcd03;
+      color: #161411;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 38px;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .manara-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 115%;
+      right: 0;
+      min-width: 140px;
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      z-index: 1200;
+    }
+    .manara-dropdown.open .manara-dropdown-menu { display: block; }
+    .manara-dropdown-menu button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .manara-dropdown-menu button:hover { background: #ffcd03; color: #161411; font-weight: 700; }
+
+    .manara-logout-btn {
+      background: #0b0b0b;
+      color: #ffffff;
+      border: 1px solid #7d7d7d;
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 38px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .manara-logout-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .wrap { width: min(100%, 1040px); margin: 0 auto; padding: 26px 16px 52px; display: grid; gap: 18px; }
+
+    .hero-banner, .controls-panel, .stage-card {
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner {
+      background: linear-gradient(150deg, var(--card-elev), var(--card));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hero-title { font-size: clamp(1.3rem, 2.5vw, 1.85rem); color: var(--gold-bright); font-weight: 800; }
+    .hero-sub { margin-top: 4px; color: var(--muted); font-size: 0.95rem; }
+
+    .games-hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .game-hub-card {
+      background: linear-gradient(155deg, var(--card-elev), var(--card));
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      cursor: pointer;
+      text-align: right;
+      font: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .game-hub-card:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 14px 30px rgba(212, 175, 55, 0.16); }
+
+    .game-hub-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+      font-size: 1.4rem;
+      margin-bottom: 14px;
+    }
+    .game-hub-card h2 { color: var(--gold-bright); font-size: 1.3rem; }
+    .game-hub-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.65; margin-top: 6px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .game-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+
+    .hud-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .hud-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .hud-label { font-size: 0.82rem; color: var(--muted); }
+    .hud-val { font-size: 1.25rem; font-weight: 800; color: var(--gold); }
+
+    .controls-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .controls-row--quiz { grid-template-columns: repeat(2, minmax(180px, 240px)) minmax(180px, 260px); justify-content: start; }
+
+    select, .game-btn {
+      font: inherit;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-border);
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    select { background: var(--card-elev); color: var(--text); padding: 10px 14px; }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ink-on-gold);
+      border-color: var(--gold);
+      font-weight: 800;
+      padding: 10px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn-gold:hover { filter: brightness(1.05); }
+
+    .btn-arrow {
+      width: 52px;
+      height: 52px;
+      min-height: 52px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--ink-on-gold);
+      border: 1px solid var(--gold);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
+    }
+    .btn-arrow:hover { transform: translateX(-2px); filter: brightness(1.06); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+
+    .stage-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .stage-title { font-size: clamp(1.12rem, 2.1vw, 1.4rem); line-height: 1.6; color: var(--text); }
+
+    .options-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .options-grid--tf { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+    .option-btn { background: var(--card-elev); color: var(--text); border: 1px solid var(--border); text-align: right; padding: 13px 16px; font-weight: 600; }
+    .options-grid--tf .option-btn { text-align: center; font-size: 1.12rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .option-btn.is-correct { border-color: var(--ok); background: rgba(56, 193, 114, 0.16); color: var(--ok); }
+    .option-btn.is-wrong { border-color: var(--bad); background: rgba(240, 82, 82, 0.16); color: var(--bad); }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: var(--card-elev);
+      border: 1px solid var(--gold-border);
+      font-weight: 600;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+    .feedback-box:empty { display: none; }
+    .actions-row { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
+    .puzzle-layout { display: grid; grid-template-columns: minmax(260px, 390px) minmax(210px, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+    .puzzle-board {
+      display: grid;
+      gap: 4px;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--gold-border);
+      touch-action: none;
+    }
+    .puzzle-tile {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background-color: var(--card-elev);
+      background-repeat: no-repeat;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .puzzle-tile:active:not(.is-empty) { cursor: grabbing; }
+    .puzzle-tile:hover:not(.is-empty) { border-color: var(--gold-bright); box-shadow: inset 0 0 0 1px rgba(255, 226, 138, 0.45); }
+    .puzzle-tile.is-empty { background: rgba(212, 175, 55, 0.06); border-style: dashed; cursor: default; }
+
+    .puzzle-preview { background: var(--card-elev); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+    .puzzle-preview img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--gold-border); }
+
+    .footer-strip { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 12px; border-top: 1px solid var(--border); }
+
+    @media (max-width: 1060px) {
+      .manara-nav { flex-wrap: wrap; gap: 10px 14px; padding: 10px 16px; }
+      .manara-brand b { font-size: 16px; }
+      .manara-links { order: 3; width: 100%; justify-content: flex-start; gap: 20px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      .manara-links a { font-size: 15px; padding: 6px 2px; }
+    }
+
+    @media (max-width: 768px) {
+      .wrap { padding: 14px 12px 44px; gap: 14px; }
+      .hero-banner, .controls-panel, .stage-card, .game-hub-card { border-radius: 16px; padding: 16px; }
+      .game-hub-card { padding: 20px; gap: 14px; }
+      .games-hub-grid { grid-template-columns: 1fr; gap: 12px; }
+      .hud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .hud-box { padding: 11px 12px; }
+      .controls-row, .controls-row--quiz { grid-template-columns: 1fr; gap: 10px; }
+      .options-grid, .options-grid--tf { grid-template-columns: 1fr; gap: 10px; }
+      .option-btn, select, .game-btn { min-height: 48px; }
+      .puzzle-layout { grid-template-columns: 1fr; gap: 14px; }
+      .puzzle-board { max-width: min(100%, 420px); margin: 0 auto; gap: 3px; padding: 5px; }
+      .puzzle-tile { border-radius: 6px; }
+      .puzzle-preview { max-width: min(100%, 420px); width: 100%; margin: 0 auto; }
+      .actions-row { justify-content: center; }
+      .hero-banner .game-btn { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .manara-nav { padding: 8px 10px; }
+      .manara-brand img { height: 34px; }
+      .manara-brand b { font-size: 13.5px; }
+      .manara-actions { width: 100%; justify-content: space-between; gap: 8px; }
+      .manara-dropdown, .manara-dropbtn { flex: 1; justify-content: center; }
+      .manara-logout-btn { padding: 8px 12px; font-size: 13px; }
+      .manara-links { gap: 14px; font-size: 14px; }
+      .hero-title { font-size: 1.28rem; }
+      .stage-title { font-size: 1.08rem; }
+      .puzzle-board { gap: 2.5px; padding: 4px; border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="manara-nav">
+    <a class="manara-brand" href="home.html">
+      <img src="—Pngtree—cross with jesus made of_15456170.png" alt="شعار منارة الكنيسة" />
+      <b>منارة الكنيسة | للخدمات الكنسية</b>
+    </a>
+
+    <nav class="manara-links" aria-label="التنقل الرئيسي">
+      <a href="home.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+      <a href="calendar.html"><i class="fa-solid fa-church"></i> التقويم الكنسي</a>
+      <a href="favorites.html"><i class="fa-solid fa-bookmark"></i> المفضلة</a>
+      <a href="about-dev.html"><i class="fa-solid fa-code"></i> عن المبرمج</a>
+    </nav>
+
+    <div class="manara-actions">
+      <div class="manara-dropdown" id="themeDropdown">
+        <button type="button" class="manara-dropbtn" id="themeToggleBtn" data-theme-toggle>
+          <i class="fa-solid fa-gear"></i> الوضع
+        </button>
+        <div class="manara-dropdown-menu">
+          <button type="button" id="dark-mode"><i class="fa-solid fa-moon"></i> الداكن</button>
+          <button type="button" id="light-mode"><i class="fa-solid fa-sun"></i> الفاتح</button>
+        </div>
+      </div>
+      <a href="login.html" class="manara-logout-btn">تسجيل الخروج</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-banner">
+      <div>
+        <h1 class="hero-title">الألعاب المسيحية</h1>
+        <p class="hero-sub">اختر اللعبة اللي حابب تبدأ بيها</p>
+      </div>
+      <button type="button" class="game-btn btn-outline" id="backToHubBtn" hidden>
+        <i class="fa-solid fa-arrow-right"></i> كل الألعاب
+      </button>
+    </section>
+
+    <section class="games-hub-grid" id="gamesHub" aria-label="اختيار اللعبة">
+      <button type="button" class="game-hub-card" id="cardTrivia">
+        <div>
+          <div class="game-hub-icon"><i class="fa-solid fa-book-open"></i></div>
+          <h2>بنك الأسئلة الكتابية</h2>
+          <p>أسئلة متنوعة (صح وخطأ + اختيارات) من الأحداث والشخصيات والأسفار والمعجزات والأمثال.</p>
+        </div>
+        <span class="badge">ابدأ الأسئلة</span>
+      </button>
+
+      <button type="button" class="game-hub-card" id="cardPuzzle">
+        <div>
+          <div class="game-hub-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+          <h2>بازل الصور</h2>
+          <p>ركّب صور السيد المسيح والقديسين بدرجات صعوبة مختلفة.</p>
+        </div>
+        <span class="badge">ابدأ البازل</span>
+      </button>
+    </section>
+
+    <div id="triviaWorkspace" hidden>
+      <section class="controls-panel">
+        <div class="game-topbar">
+          <div>
+            <h2 class="hero-title" style="font-size:1.35rem;">مولّد الأسئلة الكتابية</h2>
+            <p class="hero-sub">اختر نوع الأسئلة وعددها ثم اضغط بدء الأسئلة</p>
+          </div>
+          <span class="badge" id="bankCountBadge">1000 سؤال</span>
+        </div>
+
+        <div class="hud-grid">
+          <div class="hud-box"><span class="hud-label">النقاط</span><span class="hud-val" id="scoreVal">0</span></div>
+          <div class="hud-box"><span class="hud-label">أعلى نتيجة</span><span class="hud-val" id="bestVal">0</span></div>
+          <div class="hud-box"><span class="hud-label">السؤال</span><span class="hud-val" id="progressVal">0/1000</span></div>
+          <div class="hud-box"><span class="hud-label">السلسلة</span><span class="hud-val" id="streakVal">0</span></div>
+        </div>
+
+        <div class="controls-row controls-row--quiz">
+          <select id="quizTypeSelect" aria-label="نوع الأسئلة">
+            <option value="tf" selected>صح وخطأ</option>
+            <option value="mixed">مختلط (صح وخطأ + اختيارات)</option>
+            <option value="mcq">اختيارات فقط</option>
+          </select>
+
+          <select id="quizCountSelect" aria-label="عدد الأسئلة">
+            <option value="25">25 سؤال</option>
+            <option value="50">50 سؤال</option>
+            <option value="100">100 سؤال</option>
+            <option value="300">300 سؤال</option>
+            <option value="500">500 سؤال</option>
+            <option value="1000" selected>1000 سؤال</option>
+          </select>
+
+          <button type="button" class="game-btn btn-gold" id="startQuestionsBtn">
+            <i class="fa-solid fa-play"></i> بدء الأسئلة
+          </button>
+        </div>
+      </section>
+
+      <section class="stage-card" id="stageCard">
+        <div class="stage-meta">
+          <span class="badge" id="groupBadge">جاهز للبدء</span>
+          <span id="metaTag" style="color:var(--muted);font-size:0.9rem;"></span>
+        </div>
+        <h2 class="stage-title" id="promptTitle">دوس على «بدء الأسئلة» عشان يبدأ المولّد العشوائي.</h2>
+        <div id="stageBody"></div>
+        <div class="feedback-box" id="feedbackBox"></div>
+        <div class="actions-row">
+          <button type="button" class="game-btn btn-arrow" id="nextBtn" aria-label="التالي" title="التالي" hidden>
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section class="stage-card" id="puzzleWorkspace" hidden>
+      <div class="game-topbar">
+        <div>
+          <h2 class="hero-title" style="font-size:1.35rem;">بازل الكنيسة بالصور</h2>
+          <p class="hero-sub">اضغط أو اسحب القطعة المجاورة للفراغ (تاتش وماوس بنفس السلاسة)</p>
+        </div>
+        <span class="badge" id="puzzleMoves">الحركات: 0</span>
+      </div>
+
+      <div class="controls-row">
+        <select id="puzzleImageSelect" aria-label="اختر صورة البازل">
+          <option value="img1">السيد المسيح على الصليب</option>
+          <option value="img2">المسيح ضابط الكل</option>
+          <option value="img3">السيد المسيح والقديس</option>
+          <option value="img4">البابا كيرلس السادس</option>
+          <option value="img5">أستطيع كل شيء في المسيح</option>
+          <option value="img6">قديس / راهب</option>
+          <option value="img7">شهيد صغير</option>
+          <option value="img8">مارمينا والقديسون</option>
+          <option value="img9">شفيع المستحيلات</option>
+          <option value="img10">البابا شنودة الثالث</option>
+        </select>
+
+        <select id="puzzleDiffSelect" aria-label="تحديد الصعوبة">
+          <option value="3">سهل (3×3)</option>
+          <option value="4">متوسط (4×4)</option>
+          <option value="5">صعب (5×5)</option>
+        </select>
+
+        <button type="button" class="game-btn btn-gold" id="shufflePuzzleBtn">
+          <i class="fa-solid fa-shuffle"></i> خلط جديد
+        </button>
+      </div>
+
+      <div class="puzzle-layout">
+        <div class="puzzle-board" id="puzzleBoard"></div>
+        <div class="puzzle-preview">
+          <span class="badge" id="puzzlePreviewTitle">الصورة المرجعية</span>
+          <img id="puzzlePreviewImg" src="1.jpg" alt="معاينة البازل" />
+        </div>
+      </div>
+
+      <div class="feedback-box" id="puzzleStatus"></div>
+    </section>
+
+    <footer class="footer-strip">منارة الكنيسة — خدمات وألعاب كنسية</footer>
+  </main>
+
+  <script>
+    (() => {
+      const BIBLE_EVENTS = [
+        { cat: "أحداث • العهد القديم", q: "ما الحدث الذي ترتب عليه بناء الفلك ونجاة الأسرة من الطوفان؟", ans: "الطوفان العظيم", opts: ["الطوفان العظيم", "سقوط أريحا", "خروج بني إسرائيل", "سبي بابل"] },
+        { cat: "أحداث • العهد القديم", q: "ما المعجزة التي انشق فيها البحر الأحمر أمام موسى وشعبه؟", ans: "عبور البحر أثناء الخروج من مصر", opts: ["عبور البحر أثناء الخروج من مصر", "دخول أريحا", "سقوط نار من السماء", "توقف الشمس"] },
+        { cat: "أحداث • العهد القديم", q: "ما الحدث الذي تم فيه تسليم الوصايا العشر لموسى؟", ans: "الصعود إلى جبل سيناء", opts: ["الصعود إلى جبل سيناء", "مجمع أورشليم", "عرس قانا", "جبل الزيتون"] },
+        { cat: "أحداث • العهد القديم", q: "كيف سقطت أسوار أريحا أمام يشوع وبني إسرائيل؟", ans: "بالدوران حولها ونفخ الأبواق", opts: ["بالدوران حولها ونفخ الأبواق", "بزلزال مفاجئ", "بحصار دام عشر سنوات", "بإحراق الأبواب"] },
+        { cat: "أحداث • العهد القديم", q: "ما الذي حدث لدانيال عندما أُلقي في جب الأسود؟", ans: "أغلق الله أفواه الأسود فلم تؤذه", opts: ["أغلق الله أفواه الأسود فلم تؤذه", "هرب ليلًا", "أنقذه الجيش", "دافع عنه بسيف"] },
+        { cat: "أحداث • العهد القديم", q: "ما الحدث الذي ارتبط بيونان النبي في البحر؟", ans: "ابتلاعه بحوت عظيم لثلاثة أيام", opts: ["ابتلاعه بحوت عظيم لثلاثة أيام", "غرق السفينة بالكامل", "عبوره على الجليد", "سقوطه من برج"] },
+        { cat: "أحداث • العهد الجديد", q: "ما الحدث الذي احتفلت به السماء مع الرعاة ليلًا؟", ans: "ميلاد السيد المسيح في بيت لحم", opts: ["ميلاد السيد المسيح في بيت لحم", "المعمدانية", "التجلي", "الصعود"] },
+        { cat: "أحداث • العهد الجديد", q: "أي حدث تم فيه انفتاح السماء ونزول الروح القدس كحمامة؟", ans: "معمودية السيد المسيح في الأردن", opts: ["معمودية السيد المسيح في الأردن", "عشاء الفصح", "دخول أورشليم", "القيامة"] },
+        { cat: "أحداث • العهد الجديد", q: "ما أول معجزة صنعها السيد المسيح بحسب إنجيل يوحنا؟", ans: "تحويل الماء إلى خمر في عرس قانا", opts: ["تحويل الماء إلى خمر في عرس قانا", "إقامة لعازر", "تهدئة العاصفة", "شفاء المولود أعمى"] },
+        { cat: "أحداث • العهد الجديد", q: "ما الحدث الذي ظهر فيه مجد المسيح أمام بطرس ويعقوب ويوحنا؟", ans: "التجلي على الجبل", opts: ["التجلي على الجبل", "العشاء الأخير", "بستان جثسيماني", "مجمع عمواس"] },
+        { cat: "أحداث • العهد الجديد", q: "ما الحدث الذي استقبلت فيه الجموع المسيح بسعف النخيل؟", ans: "الدخول المنتصر إلى أورشليم", opts: ["الدخول المنتصر إلى أورشليم", "العودة من مصر", "الاجتماع في العلية", "الصعود"] },
+        { cat: "أحداث • العهد الجديد", q: "ما الحدث الذي أقام فيه يسوع لعازر بعد أربعة أيام؟", ans: "النداء عليه خارج القبر في بيت عنيا", opts: ["النداء عليه خارج القبر في بيت عنيا", "شفاء الأعمى", "تهدئة البحر", "إشباع الأربعة آلاف"] },
+        { cat: "أحداث • العهد الجديد", q: "ما الحدث الذي حلّ فيه الروح القدس على التلاميذ بألسنة نارية؟", ans: "يوم الخمسين", opts: ["يوم الخمسين", "عيد الفصح", "عيد المظال", "سبت النور"] },
+        { cat: "أحداث • العهد الجديد", q: "ما الحدث الذي غيّر حياة شاول الطرسوسي في طريقه إلى دمشق؟", ans: "ظهور نور عظيم وصوت الرب له", opts: ["ظهور نور عظيم وصوت الرب له", "قرعة التلاميذ", "مجمع أورشليم", "سجن فيلبي"] },
+        { cat: "أمثال ومعجزات", q: "بكم خبز وسمكة أشبع السيد المسيح الخمسة آلاف رجل؟", ans: "خمسة أرغفة وسمكتان", opts: ["خمسة أرغفة وسمكتان", "سبعة أرغفة وثلاث سمكات", "رغيفان وسمكة", "عشرة أرغفة"] },
+        { cat: "أمثال ومعجزات", q: "في مثل الزارع، ما الذي يمثل «كلمة الله»؟", ans: "البذار", opts: ["البذار", "الحقل", "الطيور", "الحصاد"] },
+        { cat: "أمثال ومعجزات", q: "في مثل السامري الصالح، مَن الذي اعتنى بالجريح؟", ans: "السامري", opts: ["السامري", "الكاهن", "اللاوي", "الفريسي"] },
+        { cat: "أرقام كتابية", q: "كم عدد تلاميذ السيد المسيح الاثني عشر؟", ans: "12", opts: ["12", "7", "40", "70"] },
+        { cat: "أرقام كتابية", q: "كم يومًا استمر صوم موسى على الجبل قبل استلام اللوحين؟", ans: "40 يومًا", opts: ["40 يومًا", "7 أيام", "3 أيام", "12 يومًا"] },
+        { cat: "أسفار الكتاب المقدس", q: "ما هو أول سفر في الكتاب المقدس؟", ans: "التكوين", opts: ["التكوين", "الخروج", "اللاويين", "الجامعة"] },
+        { cat: "أسفار الكتاب المقدس", q: "ما هو آخر سفر في الكتاب المقدس؟", ans: "الرؤيا", opts: ["الرؤيا", "يهوذا", "أعمال الرسل", "العبرانيين"] }
+      ];
+
+      const BIBLE_FACTS = [
+        { cat: "شخصيات • العهد القديم", entity: "نوح", role: "بنى الفلك بأمر الله ونجا مع أسرته من الطوفان", book: "التكوين", place: "جبال أراراط" },
+        { cat: "شخصيات • العهد القديم", entity: "إبراهيم", role: "دُعي أبا المؤمنين ووُعد بنسل كثير", book: "التكوين", place: "كنعان" },
+        { cat: "شخصيات • العهد القديم", entity: "يوسف", role: "باعه إخوته ثم صار مدبرًا في مصر", book: "التكوين", place: "مصر" },
+        { cat: "شخصيات • العهد القديم", entity: "موسى", role: "قاد شعب إسرائيل في الخروج وتسلم الوصايا العشر", book: "الخروج", place: "جبل سيناء" },
+        { cat: "شخصيات • العهد القديم", entity: "يشوع بن نون", role: "خلف موسى وقاد دخول أرض الموعد", book: "يشوع", place: "أريحا" },
+        { cat: "شخصيات • العهد القديم", entity: "داود", role: "الراعي الذي غلب جليات وصار ملكًا ومُرنمًا", book: "المزامير", place: "أورشليم" },
+        { cat: "شخصيات • العهد القديم", entity: "سليمان", role: "طلب حكمة من الله وبنى الهيكل الأول", book: "الملوك الأول", place: "أورشليم" },
+        { cat: "شخصيات • العهد القديم", entity: "إيليا", role: "نبي تحدى أنبياء البعل وصعد في مركبة نارية", book: "الملوك الأول", place: "جبل الكرمل" },
+        { cat: "شخصيات • العهد القديم", entity: "دانيال", role: "نجاه الله من جب الأسود وفسّر الأحلام", book: "دانيال", place: "بابل" },
+        { cat: "شخصيات • العهد القديم", entity: "يونان", role: "أُرسل إلى نينوى ومكث في بطن الحوت ثلاثة أيام", book: "يونان", place: "نينوى" },
+        { cat: "شخصيات • العهد القديم", entity: "أستير", role: "ملكة أنقذت شعبها من إبادة مدبرة", book: "أستير", place: "شوشن" },
+        { cat: "شخصيات • العهد الجديد", entity: "يوحنا المعمدان", role: "مهد الطريق أمام المسيح وعمّده في الأردن", book: "إنجيل متى", place: "نهر الأردن" },
+        { cat: "شخصيات • العهد الجديد", entity: "بطرس الرسول", role: "صياد سمك اعترف بأن يسوع هو المسيح ابن الله الحي", book: "إنجيل متى", place: "أورشليم" },
+        { cat: "شخصيات • العهد الجديد", entity: "يوحنا الحبيب", role: "التلميذ الذي كتب الإنجيل الرابع وسفر الرؤيا", book: "الرؤيا", place: "جزيرة بطمس" },
+        { cat: "شخصيات • العهد الجديد", entity: "بولس الرسول", role: "رسول الأمم وكاتب أغلب رسائل العهد الجديد", book: "أعمال الرسل", place: "طرسوس" },
+        { cat: "شخصيات • العهد الجديد", entity: "لوقا البشير", role: "طبيب كتب الإنجيل الثالث وسفر أعمال الرسل", book: "أعمال الرسل", place: "أنطاكية" },
+        { cat: "شخصيات • العهد الجديد", entity: "مرقس الرسول", role: "كاتب الإنجيل الثاني ومؤسس كنيسة الإسكندرية", book: "إنجيل مرقس", place: "الإسكندرية" },
+        { cat: "شخصيات • العهد الجديد", entity: "توما", role: "التلميذ الذي آمن بعد أن رأى أثر المسامير", book: "إنجيل يوحنا", place: "أورشليم" },
+        { cat: "شخصيات • العهد الجديد", entity: "إسطفانوس", role: "أول شهيد في المسيحية", book: "أعمال الرسل", place: "أورشليم" },
+        { cat: "شخصيات • العهد الجديد", entity: "تيموثاوس", role: "تلميذ بولس الروحي وأسقف أفسس", book: "تيموثاوس الأولى", place: "أفسس" }
+      ];
+
+      const shuffleArray = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const pickDistractors = (correct, pool, count = 3) => {
+        const unique = [...new Set(pool.filter((x) => x && x !== correct))];
+        return shuffleArray(unique).slice(0, count);
+      };
+
+      const buildTrueFalsePool = () => {
+        const tfList = [];
+        const allBooks = [...new Set(BIBLE_FACTS.map((f) => f.book))];
+        const allPlaces = [...new Set(BIBLE_FACTS.map((f) => f.place))];
+        const allEntities = BIBLE_FACTS.map((f) => f.entity);
+
+        BIBLE_FACTS.forEach((fact) => {
+          tfList.push({
+            type: "tf",
+            category: "صح وخطأ • أسفار",
+            question: `ترد سيرة «${fact.entity}» في سفر «${fact.book}».`,
+            answer: "صح",
+            note: `السفر الصحيح هو «${fact.book}».`,
+            options: shuffleArray(["صح", "خطأ"])
+          });
+
+          const wrongBook = pickDistractors(fact.book, allBooks, 1)[0];
+          if (wrongBook) {
+            tfList.push({
+              type: "tf",
+              category: "صح وخطأ • أسفار",
+              question: `ترد سيرة «${fact.entity}» في سفر «${wrongBook}».`,
+              answer: "خطأ",
+              note: `العبارة خطأ؛ سيرة «${fact.entity}» ترد في سفر «${fact.book}».`,
+              options: shuffleArray(["صح", "خطأ"])
+            });
+          }
+
+          tfList.push({
+            type: "tf",
+            category: "صح وخطأ • جغرافيا",
+            question: `يرتبط «${fact.entity}» بمكان «${fact.place}».`,
+            answer: "صح",
+            note: `المكان المرتبط بـ «${fact.entity}» هو «${fact.place}».`,
+            options: shuffleArray(["صح", "خطأ"])
+          });
+
+          const wrongEntity = pickDistractors(fact.entity, allEntities, 1)[0];
+          if (wrongEntity) {
+            tfList.push({
+              type: "tf",
+              category: "صح وخطأ • شخصيات",
+              question: `«${wrongEntity}» هو مَن: ${fact.role}.`,
+              answer: "خطأ",
+              note: `العبارة خطأ؛ المقصود هو «${fact.entity}».`,
+              options: shuffleArray(["صح", "خطأ"])
+            });
+          }
+        });
+
+        BIBLE_EVENTS.forEach((ev) => {
+          tfList.push({
+            type: "tf",
+            category: "صح وخطأ • أحداث",
+            question: `${ev.q.replace(/^ما |^أي |^كم /, "")} — الإجابة هي: «${ev.ans}».`,
+            answer: "صح",
+            note: `الإجابة الصحيحة بالفعل هي «${ev.ans}».`,
+            options: shuffleArray(["صح", "خطأ"])
+          });
+          const wrongOpt = pickDistractors(ev.ans, ev.opts, 1)[0];
+          if (wrongOpt) {
+            tfList.push({
+              type: "tf",
+              category: "صح وخطأ • أحداث",
+              question: `${ev.q.replace(/^ما |^أي |^كم /, "")} — الإجابة هي: «${wrongOpt}».`,
+              answer: "خطأ",
+              note: `العبارة خطأ؛ الإجابة الصحيحة هي «${ev.ans}».`,
+              options: shuffleArray(["صح", "خطأ"])
+            });
+          }
+        });
+
+        return tfList;
+      };
+
+      const generateBibleQuestions = (requestedCount = 1000, mode = "tf") => {
+        const maxCount = Math.max(1, Math.min(1000, Number(requestedCount) || 1000));
+        const allEntities = BIBLE_FACTS.map((f) => f.entity);
+        const allRoles = BIBLE_FACTS.map((f) => f.role);
+        const allBooks = [...new Set(BIBLE_FACTS.map((f) => f.book))];
+        const allPlaces = [...new Set(BIBLE_FACTS.map((f) => f.place))];
+
+        const mcqPool = [];
+        BIBLE_EVENTS.forEach((ev) => {
+          mcqPool.push({ type: "mcq", category: ev.cat, question: ev.q, answer: ev.ans, note: ev.ans, options: shuffleArray(ev.opts) });
+        });
+        BIBLE_FACTS.forEach((fact) => {
+          mcqPool.push({
+            type: "mcq",
+            category: fact.cat,
+            question: `مَن الشخصية التي: ${fact.role}؟`,
+            answer: fact.entity,
+            note: fact.entity,
+            options: shuffleArray([fact.entity, ...pickDistractors(fact.entity, allEntities, 3)])
+          });
+          mcqPool.push({
+            type: "mcq",
+            category: fact.cat,
+            question: `في أي سفر وردت سيرة «${fact.entity}»؟`,
+            answer: fact.book,
+            note: fact.book,
+            options: shuffleArray([fact.book, ...pickDistractors(fact.book, allBooks, 3)])
+          });
+          mcqPool.push({
+            type: "mcq",
+            category: "جغرافيا الكتاب المقدس",
+            question: `ما المكان المرتبط بسيرة «${fact.entity}»؟`,
+            answer: fact.place,
+            note: fact.place,
+            options: shuffleArray([fact.place, ...pickDistractors(fact.place, allPlaces, 3)])
+          });
+          mcqPool.push({
+            type: "mcq",
+            category: fact.cat,
+            question: `ما الدور الأبرز لـ «${fact.entity}»؟`,
+            answer: fact.role,
+            note: fact.role,
+            options: shuffleArray([fact.role, ...pickDistractors(fact.role, allRoles, 3)])
+          });
+        });
+
+        const tfPool = shuffleArray(buildTrueFalsePool());
+        const shuffledMcq = shuffleArray(mcqPool);
+
+        let basePool = [];
+        if (mode === "tf") {
+          basePool = tfPool;
+        } else if (mode === "mcq") {
+          basePool = shuffledMcq;
+        } else {
+          const mixed = [];
+          const len = Math.max(shuffledMcq.length, tfPool.length);
+          for (let i = 0; i < len; i++) {
+            if (i < tfPool.length) mixed.push(tfPool[i]);
+            if (i < shuffledMcq.length) mixed.push(shuffledMcq[i]);
+          }
+          basePool = mixed;
+        }
+
+        const finalDeck = [];
+        let lastQ = "";
+        while (finalDeck.length < maxCount) {
+          const pool = shuffleArray(basePool);
+          for (const q of pool) {
+            if (q.question === lastQ && pool.length > 1) continue;
+            finalDeck.push({ ...q, options: shuffleArray(q.options) });
+            lastQ = q.question;
+            if (finalDeck.length >= maxCount) break;
+          }
+        }
+        return finalDeck;
+      };
+
+      const dd = document.getElementById("themeDropdown");
+      const btn = document.getElementById("themeToggleBtn");
+      const darkBtn = document.getElementById("dark-mode");
+      const lightBtn = document.getElementById("light-mode");
+
+      const setTheme = (mode) => {
+        const next = mode === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        document.body.classList.toggle("light-mode", next === "light");
+        try {
+          localStorage.setItem("theme", next);
+          localStorage.setItem("agpeya_theme", next);
+        } catch (_) {}
+        dd?.classList.remove("open");
+      };
+
+      btn?.addEventListener("click", (e) => { e.stopPropagation(); dd?.classList.toggle("open"); });
+      darkBtn?.addEventListener("click", () => setTheme("dark"));
+      lightBtn?.addEventListener("click", () => setTheme("light"));
+      document.addEventListener("click", () => dd?.classList.remove("open"));
+
+      const hubEl = document.getElementById("gamesHub");
+      const backBtn = document.getElementById("backToHubBtn");
+      const triviaWorkspace = document.getElementById("triviaWorkspace");
+      const puzzleWorkspace = document.getElementById("puzzleWorkspace");
+      const cardTrivia = document.getElementById("cardTrivia");
+      const cardPuzzle = document.getElementById("cardPuzzle");
+
+      const openGame = (game) => {
+        hubEl.hidden = true;
+        backBtn.hidden = false;
+        triviaWorkspace.hidden = game !== "trivia";
+        puzzleWorkspace.hidden = game !== "puzzle";
+        if (game === "puzzle") initPuzzle();
+      };
+
+      const backToHub = () => {
+        hubEl.hidden = false;
+        backBtn.hidden = true;
+        triviaWorkspace.hidden = true;
+        puzzleWorkspace.hidden = true;
+      };
+
+      cardTrivia?.addEventListener("click", () => openGame("trivia"));
+      cardPuzzle?.addEventListener("click", () => openGame("puzzle"));
+      backBtn?.addEventListener("click", backToHub);
+
+      const quizTypeSelect = document.getElementById("quizTypeSelect");
+      const quizCountSelect = document.getElementById("quizCountSelect");
+      const startQuestionsBtn = document.getElementById("startQuestionsBtn");
+      const groupBadge = document.getElementById("groupBadge");
+      const metaTag = document.getElementById("metaTag");
+      const promptTitle = document.getElementById("promptTitle");
+      const stageBody = document.getElementById("stageBody");
+      const feedbackBox = document.getElementById("feedbackBox");
+      const nextBtn = document.getElementById("nextBtn");
+      const scoreVal = document.getElementById("scoreVal");
+      const bestVal = document.getElementById("bestVal");
+      const progressVal = document.getElementById("progressVal");
+      const streakVal = document.getElementById("streakVal");
+      const bankCountBadge = document.getElementById("bankCountBadge");
+
+      let quizDeck = [];
+      let quizIdx = 0;
+      let score = 0;
+      let streak = 0;
+      let best = Number(localStorage.getItem("manara_bible_best") || 0);
+      bestVal.textContent = String(best);
+
+      const syncCountLabels = () => {
+        const count = Number(quizCountSelect?.value) || 1000;
+        bankCountBadge.textContent = `${count} سؤال`;
+        progressVal.textContent = `0/${count}`;
+      };
+      syncCountLabels();
+
+      const renderQuestion = () => {
+        if (!quizDeck.length) return;
+        const item = quizDeck[quizIdx % quizDeck.length];
+
+        groupBadge.textContent = item.category;
+        metaTag.textContent = `سؤال ${quizIdx + 1} من ${quizDeck.length}`;
+        progressVal.textContent = `${quizIdx + 1}/${quizDeck.length}`;
+        promptTitle.textContent = item.question;
+        feedbackBox.textContent = "";
+        stageBody.innerHTML = "";
+        nextBtn.hidden = true;
+
+        const grid = document.createElement("div");
+        grid.className = item.type === "tf" ? "options-grid options-grid--tf" : "options-grid";
+
+        shuffleArray(item.options).forEach((opt) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "game-btn option-btn";
+          if (item.type === "tf") {
+            const icon = document.createElement("i");
+            icon.className = opt === "صح" ? "fa-solid fa-check" : "fa-solid fa-xmark";
+            b.appendChild(icon);
+          }
+          const span = document.createElement("span");
+          span.textContent = opt;
+          b.appendChild(span);
+
+          b.addEventListener("click", () => {
+            grid.querySelectorAll("button").forEach((btnEl) => {
+              btnEl.disabled = true;
+              const val = btnEl.querySelector("span")?.textContent || btnEl.textContent;
+              if (val === item.answer) btnEl.classList.add("is-correct");
+            });
+            if (opt === item.answer) {
+              score += 10;
+              streak += 1;
+              if (score > best) {
+                best = score;
+                localStorage.setItem("manara_bible_best", String(best));
+              }
+              scoreVal.textContent = String(score);
+              bestVal.textContent = String(best);
+              streakVal.textContent = String(streak);
+              feedbackBox.textContent = `إجابة صحيحة! ${item.note || ""}`.trim();
+            } else {
+              b.classList.add("is-wrong");
+              streak = 0;
+              streakVal.textContent = "0";
+              feedbackBox.textContent = `الإجابة الصحيحة هي: ${item.answer}${item.note ? ` — ${item.note}` : ""}`;
+            }
+            nextBtn.hidden = false;
+          });
+          grid.appendChild(b);
+        });
+
+        stageBody.appendChild(grid);
+      };
+
+      quizCountSelect?.addEventListener("change", syncCountLabels);
+
+      startQuestionsBtn?.addEventListener("click", () => {
+        const count = Number(quizCountSelect?.value) || 1000;
+        const mode = quizTypeSelect?.value || "tf";
+        quizDeck = generateBibleQuestions(count, mode);
+        quizIdx = 0;
+        score = 0;
+        streak = 0;
+        scoreVal.textContent = "0";
+        streakVal.textContent = "0";
+        bankCountBadge.textContent = `${quizDeck.length} سؤال`;
+        renderQuestion();
+      });
+
+      nextBtn?.addEventListener("click", () => {
+        if (quizIdx + 1 < quizDeck.length) {
+          quizIdx += 1;
+          renderQuestion();
+        } else {
+          promptTitle.textContent = `انتهت الجولة! مجموع نقاطك: ${score} من ${quizDeck.length * 10}.`;
+          stageBody.innerHTML = "";
+          nextBtn.hidden = true;
+          feedbackBox.textContent = "تقدر تبدأ جولة عشوائية جديدة من زر «بدء الأسئلة».";
+        }
+      });
+
+      const FALLBACK_IMG = "—Pngtree—cross with jesus made of_15456170.png";
+      const PUZZLE_IMAGES = {
+        img1:  { label: "السيد المسيح على الصليب", src: "1.jpg" },
+        img2:  { label: "المسيح ضابط الكل", src: "7f79b6bf75a6f2a9b7021d7d31ab8f4a.jpg" },
+        img3:  { label: "السيد المسيح والقديس", src: "9e3a3a3a1b8392ebf180e6f3125378f7.jpg" },
+        img4:  { label: "البابا كيرلس السادس", src: "191d3e247984260b4366b9080b3748e5.jpg" },
+        img5:  { label: "أستطيع كل شيء في المسيح", src: "608fdb9e6c0d81514a874ec9e4200680.jpg" },
+        img6:  { label: "قديس / راهب", src: "867ffbe0c161bc90aed4ba2c909a0825.jpg" },
+        img7:  { label: "شهيد صغير", src: "3669a639c6b50a5ac081b68319c1d59d.jpg" },
+        img8:  { label: "مارمينا والقديسون", src: "5517c6e541842d8cd3b2e3e590e9ea0d.jpg" },
+        img9:  { label: "شفيع المستحيلات", src: "dbea7e14cfa1e8028d7740bfec71b96d.jpg" },
+        img10: { label: "البابا شنودة الثالث", src: "عظات.jpg" }
+      };
+
+      const imgSelect = document.getElementById("puzzleImageSelect");
+      const diffSelect = document.getElementById("puzzleDiffSelect");
+      const shuffleBtn = document.getElementById("shufflePuzzleBtn");
+      const boardEl = document.getElementById("puzzleBoard");
+      const movesEl = document.getElementById("puzzleMoves");
+      const statusEl = document.getElementById("puzzleStatus");
+      const previewImg = document.getElementById("puzzlePreviewImg");
+      const previewTitle = document.getElementById("puzzlePreviewTitle");
+
+      let size = 3;
+      let tiles = [];
+      let moves = 0;
+      let activeImgSrc = PUZZLE_IMAGES.img1.src;
+      let dragState = null;
+      let activePointerId = null;
+
+      const currentImage = () => PUZZLE_IMAGES[imgSelect.value] || PUZZLE_IMAGES.img1;
+
+      const isSolved = () => {
+        const total = size * size;
+        for (let i = 0; i < total - 1; i++) if (tiles[i] !== i) return false;
+        return tiles[total - 1] === total - 1;
+      };
+
+      const getSwipeMoveIndex = (posIdx, dx, dy) => {
+        const emptyVal = size * size - 1;
+        const emptyIdx = tiles.indexOf(emptyVal);
+        const tr = Math.floor(posIdx / size);
+        const tc = posIdx % size;
+        const er = Math.floor(emptyIdx / size);
+        const ec = emptyIdx % size;
+        if (Math.abs(tr - er) + Math.abs(tc - ec) !== 1) return -1;
+
+        const threshold = 18;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        if (absX < threshold && absY < threshold) return -1;
+
+        if (absX >= absY) {
+          if (dx > threshold && tr === er && ec === tc + 1) return posIdx;
+          if (dx < -threshold && tr === er && ec === tc - 1) return posIdx;
+        } else {
+          if (dy > threshold && tc === ec && er === tr + 1) return posIdx;
+          if (dy < -threshold && tc === ec && er === tr - 1) return posIdx;
+        }
+        return -1;
+      };
+
+      const canMoveToEmpty = (posIdx) => {
+        const emptyVal = size * size - 1;
+        const emptyIdx = tiles.indexOf(emptyVal);
+        const tr = Math.floor(posIdx / size);
+        const tc = posIdx % size;
+        const er = Math.floor(emptyIdx / size);
+        const ec = emptyIdx % size;
+        return Math.abs(tr - er) + Math.abs(tc - ec) === 1;
+      };
+
+      const moveTile = (idx) => {
+        if (!canMoveToEmpty(idx)) return;
+        const emptyVal = size * size - 1;
+        const emptyIdx = tiles.indexOf(emptyVal);
+        [tiles[idx], tiles[emptyIdx]] = [tiles[emptyIdx], tiles[idx]];
+        moves += 1;
+        paintBoard();
+      };
+
+      const paintBoard = () => {
+        const total = size * size;
+        const emptyVal = total - 1;
+        const img = currentImage();
+        const encodedSrc = encodeURI(activeImgSrc);
+
+        boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        boardEl.innerHTML = "";
+
+        tiles.forEach((pieceIdx, posIdx) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          if (pieceIdx === emptyVal) {
+            tile.className = "puzzle-tile is-empty";
+            tile.disabled = true;
+          } else {
+            tile.className = "puzzle-tile";
+            const r = Math.floor(pieceIdx / size);
+            const c = pieceIdx % size;
+            const posPercent = size > 1 ? 100 / (size - 1) : 0;
+            tile.style.backgroundImage = `url("${encodedSrc}")`;
+            tile.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+            tile.style.backgroundPosition = `${c * posPercent}% ${r * posPercent}%`;
+
+            tile.addEventListener("pointerdown", (e) => {
+              if (e.pointerType === "mouse" && e.button !== 0) return;
+              activePointerId = e.pointerId;
+              dragState = { posIdx, startX: e.clientX, startY: e.clientY, tile };
+              try { tile.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+
+            tile.addEventListener("pointermove", (e) => {
+              if (!dragState || e.pointerId !== activePointerId || dragState.posIdx !== posIdx) return;
+              const dx = e.clientX - dragState.startX;
+              const dy = e.clientY - dragState.startY;
+              if (getSwipeMoveIndex(posIdx, dx, dy) === posIdx) {
+                tile.dataset.skipClick = "1";
+                dragState = null;
+                activePointerId = null;
+                moveTile(posIdx);
+              }
+            });
+
+            tile.addEventListener("pointerup", (e) => {
+              if (!dragState || e.pointerId !== activePointerId) return;
+              const state = dragState;
+              dragState = null;
+              activePointerId = null;
+              const dx = e.clientX - state.startX;
+              const dy = e.clientY - state.startY;
+              if (getSwipeMoveIndex(state.posIdx, dx, dy) === state.posIdx) {
+                state.tile.dataset.skipClick = "1";
+                moveTile(state.posIdx);
+              }
+            });
+
+            tile.addEventListener("pointercancel", () => {
+              dragState = null;
+              activePointerId = null;
+            });
+
+            tile.addEventListener("click", () => {
+              if (tile.dataset.skipClick === "1") {
+                delete tile.dataset.skipClick;
+                return;
+              }
+              moveTile(posIdx);
+            });
+          }
+          boardEl.appendChild(tile);
+        });
+
+        movesEl.textContent = `الحركات: ${moves}`;
+        statusEl.textContent = isSolved() ? `ممتاز! اكتمل بازل ${img.label} في ${moves} حركة.` : "";
+      };
+
+      window.addEventListener("pointerup", (e) => {
+        if (!dragState || e.pointerId !== activePointerId) return;
+        const state = dragState;
+        dragState = null;
+        activePointerId = null;
+        const dx = e.clientX - state.startX;
+        const dy = e.clientY - state.startY;
+        if (getSwipeMoveIndex(state.posIdx, dx, dy) === state.posIdx) {
+          state.tile.dataset.skipClick = "1";
+          moveTile(state.posIdx);
+        }
+      });
+
+      window.addEventListener("pointercancel", () => {
+        dragState = null;
+        activePointerId = null;
+      });
+
+      const renderPuzzle = () => {
+        const img = currentImage();
+        previewTitle.textContent = `الصورة: ${img.label}`;
+        const probe = new Image();
+        probe.onload = () => {
+          activeImgSrc = img.src;
+          previewImg.src = encodeURI(activeImgSrc);
+          paintBoard();
+        };
+        probe.onerror = () => {
+          activeImgSrc = FALLBACK_IMG;
+          previewImg.src = encodeURI(activeImgSrc);
+          paintBoard();
+        };
+        probe.src = encodeURI(img.src);
+      };
+
+      const initPuzzle = () => {
+        size = Number(diffSelect.value) || 3;
+        const total = size * size;
+        tiles = Array.from({ length: total }, (_, i) => i);
+        let emptyIdx = total - 1;
+        for (let i = 0; i < size * size * 28; i++) {
+          const r = Math.floor(emptyIdx / size), c = emptyIdx % size;
+          const neighbors = [];
+          if (r > 0) neighbors.push(emptyIdx - size);
+          if (r < size - 1) neighbors.push(emptyIdx + size);
+          if (c > 0) neighbors.push(emptyIdx - 1);
+          if (c < size - 1) neighbors.push(emptyIdx + 1);
+          const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+          [tiles[emptyIdx], tiles[pick]] = [tiles[pick], tiles[emptyIdx]];
+          emptyIdx = pick;
+        }
+        moves = 0;
+        dragState = null;
+        activePointerId = null;
+        renderPuzzle();
+      };
+
+      imgSelect?.addEventListener("change", renderPuzzle);
+      diffSelect?.addEventListener("change", initPuzzle);
+      shuffleBtn?.addEventListener("click", initPuzzle);
+    })();
+  </script>
+</body>
+</html>

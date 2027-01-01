@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#8b5a2b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
     <title>منارة الكنيسة | للخدمات الكنسية</title>
     <style>
@@ -72,7 +76,7 @@
 <body>
     <div class="login-toast" id="login-feedback" role="alert" aria-live="polite"></div>
 
-    <h1 class="text-gradient">   منارة الكنيسة | كل خدمات الكنيسة في مكان واحد</h1>
+    <h1 class="text-gradient">منارة الكنيسة | كل خدمات الكنيسة في مكان واحد</h1>
 
     <div class="login-mode-bar">
         <button type="button" class="login-mode-btn active" id="mode-user-btn">دخول بالإيميل</button>
@@ -99,7 +103,7 @@
         </div>
 
         <div class="cross">
-            <img src="9.jpg" alt="">
+            <img src="/9.jpg" alt="">
         </div>
 
         <div class="details">
@@ -112,14 +116,16 @@
         <h5>Andrawes Ayman</h5>
         <h5>للتواصل مع البشمهندس</h5>
 
-        <a target="_blank" href="https://wa.me/1501930817"><img src="what.jpg" alt=""></a>
-        <a target="_blank" href="https://www.instagram.com/andrew1_ayman/"><img src="instajpg.jpg" alt=""></a>
-        <a target="_blank" href="https://www.facebook.com/profile.php?id=61594370043295"><img src="fac.jpg" alt=""></a>
-        <a target="_blank" href="https://github.com/TheDeveloperAndrawes"><img src="git1.jpg" alt=""></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://wa.me/201501930817"><img src="/what.jpg" alt=""></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/andrew1_ayman/"><img src="/instajpg.jpg" alt=""></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/profile.php?id=61594370043295"><img src="/fac.jpg" alt=""></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/TheDeveloperAndrawes"><img src="/git1.jpg" alt=""></a>
     </div>
 
-    <script src="auth-session.js"></script>
+    <script src="/auth-session.js"></script>
     <script>
+        localStorage.removeItem("agpeyaLastPlace"); // الأجبية تبدأ من باكر بعد الخروج أو الدخول
+
         const modeUserBtn = document.getElementById("mode-user-btn");
         const modeAdminBtn = document.getElementById("mode-admin-btn");
         const passwordLabel = document.getElementById("password-label");
@@ -208,7 +214,7 @@
                 });
                 showFeedback("تم تسجيل الدخول كأدمن بنجاح!", "success");
                 setTimeout(() => {
-                    window.location.href = "dashboard.html";
+                    window.location.href = "/dashboard.html";
                 }, 900);
                 return;
             }
@@ -219,7 +225,7 @@
             });
             showFeedback("تم تسجيل الدخول بالإيميل بنجاح!", "success");
             setTimeout(() => {
-                window.location.href = "home.html";
+                window.location.href = "/home.html";
             }, 900);
         });
 
@@ -235,9 +241,10 @@
             });
             showFeedback("تم إنشاء الحساب وتسجيل الدخول بنجاح!", "success");
             setTimeout(() => {
-                window.location.href = "home.html";
+                window.location.href = "/home.html";
             }, 900);
         });
     </script>
+    <script src="/pwa.js" defer></script>
 </body>
-</html> 
+</html>

@@ -1,1 +1,9 @@
-﻿"audio/prime/prime-full.mp3"
+﻿[
+  "/audio/star-shining.mp3",
+  "/audio/prime/prime-full.mp3",
+  "/audio/terce/terce-full.mp3",
+  "/audio/sexte/sexte-full.mp3",
+  "/basilian.mp3",
+  "/gregorian.mp3",
+  "/cyril.mp3"
+]
