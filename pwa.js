@@ -12,24 +12,17 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// توحيد أسماء الكاش مع sw.js
 const CORE_CACHE_NAME = "manara-v5";
 const AUDIO_CACHE_NAME = "manara-audio-v3";
 const AUDIO_MANIFEST_URL = "/audio-manifest.json";
+const AUDIO_READY_FLAG = "manara_audio_ready_v3";
 const DOWNLOAD_CONCURRENCY = 2;
 
 const FALLBACK_AUDIO_FILES = [
   "/audio/star-shining.mp3",
   "/audio/prime/prime-full.mp3",
   "/audio/terce/terce-full.mp3",
-  "/audio/third/third-full.mp3",
   "/audio/sexte/sexte-full.mp3",
-  "/audio/sixth/sixth-full.mp3",
-  "/audio/none/none-full.mp3",
-  "/audio/ninth/ninth-full.mp3",
-  "/audio/vespers/vespers-full.mp3",
-  "/audio/compline/compline-full.mp3",
-  "/audio/midnight/midnight-full.mp3",
   "/basilian.mp3",
   "/gregorian.mp3",
   "/cyril.mp3"
@@ -140,6 +133,7 @@ function removeInstallFabAndLegacyControls() {
     ".offline-download-btn",
     "[data-offline-download]",
     "[data-action='offline-download']",
+    "#drawer-mode-toggle",
     'button[aria-label*="أوفلاين"]',
     'a[href*="offline"]'
   ];
@@ -181,14 +175,17 @@ async function cacheCoreShell() {
     [
       "/",
       "/home.html",
+      "/games.html",
       "/agpeya.html",
       "/agpeya.js",
       "/agpeya.css",
-      "/sermons.html",
-      "/sermons.js",
+      "/liturgies.html",
+      "/coptic-hymns.html",
+      "/hymns-songs.html",
       "/style.css",
       "/home.css",
-      "/manifest.json"
+      "/manifest.json",
+      "/audio-manifest.json"
     ].map(async (url) => {
       try {
         const res = await fetch(url, { cache: "no-cache" });
@@ -202,8 +199,8 @@ async function downloadAudioPack(options = {}) {
   const retryFailedOnly = Boolean(options.retryFailedOnly);
   const silent = Boolean(options.silent);
 
-  if (!("caches" in window)) {
-    if (!silent) emitAudioEvent("pwa:audio-error", { reason: "no-cache-api" });
+  if (!("caches" in window) || !navigator.onLine) {
+    if (!silent) emitAudioEvent("pwa:audio-error", { reason: "offline-or-no-cache" });
     return;
   }
 
@@ -224,6 +221,7 @@ async function downloadAudioPack(options = {}) {
     if (queue.length === 0) {
       lastFailedFiles = [];
       localStorage.setItem("usageMode", "offline");
+      localStorage.setItem(AUDIO_READY_FLAG, "1");
       emitAudioEvent("pwa:audio-ready", {
         ok: true,
         year: 2027,
@@ -277,6 +275,7 @@ async function downloadAudioPack(options = {}) {
 
     if (failedFiles.length === 0 && statsAfter.cachedCount === statsAfter.totalCount) {
       localStorage.setItem("usageMode", "offline");
+      localStorage.setItem(AUDIO_READY_FLAG, "1");
       emitAudioEvent("pwa:audio-ready", {
         ok: true,
         year: 2027,
@@ -330,4 +329,10 @@ document.addEventListener("DOMContentLoaded", () => {
       deferredInstallPrompt = null;
     }
   });
+
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (isStandalone && localStorage.getItem(AUDIO_READY_FLAG) !== "1") {
+    setTimeout(() => downloadAudioPack({ silent: true }), 1200);
+  }
 });
