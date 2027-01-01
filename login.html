@@ -68,18 +68,23 @@
         .login-toast.is-error { background: #5c1616; border: 1px solid #ff6b6b; color: #ffe3e3; }
         .login-toast.is-success { background: #174928; border: 1px solid #69db7c; color: #d3f9d8; }
 
-        /* الصورة داخل الكارت */
-        .forms .cross {
+        /* توازن الكارت والصورة بنفس ارتفاع العمود على الديسكتوب */
+        .forms {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 0 14px;
-            flex: 0 0 auto;
+            align-items: stretch;
+            gap: 18px;
+        }
+        .forms .cross {
+            flex: 0 0 250px;
+            display: flex;
+            align-items: stretch;
+            margin: 0;
         }
         .forms .cross img {
             width: 100%;
-            max-width: 240px;
-            height: auto;
+            height: 100%;
+            min-height: 280px;
+            max-height: 360px;
             border-radius: 14px;
             object-fit: cover;
             display: block;
@@ -88,9 +93,11 @@
         .forms .form-main-col {
             flex: 1 1 auto;
             min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
-        /* الصندوق البني/الذهبي للآية داخل الكارت */
         .forms .verse-box {
             margin: 0 0 14px;
             padding: 14px 16px;
@@ -128,11 +135,8 @@
             cursor: pointer;
             transition: 0.2s ease;
         }
-        .sync-offline-btn:hover {
-            filter: brightness(1.1);
-        }
+        .sync-offline-btn:hover { filter: brightness(1.1); }
 
-        /* الأكونتات داخل البوكس */
         .forms .box-socials {
             margin-top: 16px;
             padding-top: 14px;
@@ -178,10 +182,7 @@
             display: block;
         }
 
-        /* إخفاء أي فوتر خارجي مكرر للأكونتات */
-        body > .dev {
-            display: none !important;
-        }
+        body > .dev { display: none !important; }
         .is-hidden { display: none !important; }
 
         @media (max-width: 768px) {
@@ -191,12 +192,15 @@
                 padding: 18px 16px;
             }
             .forms .cross {
-                margin: 0;
+                flex: 0 0 auto;
+                width: 100%;
             }
             .forms .cross img {
-                max-width: 100%;
+                width: 100%;
                 height: auto;
+                min-height: 0;
                 max-height: none;
+                aspect-ratio: 4 / 3;
             }
         }
     </style>
@@ -322,21 +326,22 @@
             }
         });
 
-        window.addEventListener("pwa:audio-ready", () => {
+        window.addEventListener("pwa:audio-ready", (e) => {
+            const cached = e?.detail?.cached ?? 0;
+            const total = e?.detail?.total ?? 0;
             if (syncOfflineBtn) {
-                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-check"></i> جاهز أوفلاين بالكامل`;
+                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-check"></i> جاهز أوفلاين (${cached}/${total})`;
             }
             showFeedback("تم تجهيز الصوتيات والخدمات للعمل بدون نت!", "success");
         });
 
         window.addEventListener("pwa:audio-error", (e) => {
-            const failedCount = e?.detail?.failedCount;
+            const cached = e?.detail?.cached ?? 0;
+            const total = e?.detail?.total ?? 0;
             if (syncOfflineBtn) {
-                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> إعادة محاولة التحميل`;
+                syncOfflineBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> إعادة محاولة (${cached}/${total})`;
             }
-            if (failedCount !== 0) {
-                showFeedback("تعذر تحميل بعض الملفات الآن؛ يمكنك إعادة المحاولة لاحقاً.", "error");
-            }
+            showFeedback("بعض الملفات لم تكتمل؛ يمكنك إعادة المحاولة لاحقاً.", "error");
         });
 
         if (localStorage.getItem("manara_audio_ready_v3") === "1" && syncOfflineBtn) {
