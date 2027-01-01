@@ -59,12 +59,16 @@ const sermonsListBox =
     document.getElementById("sermons-list") ||
     document.querySelector(".sermons-grid");
 const addSermonForm = document.getElementById("add-sermon-form");
+const toggleSavedBtn = document.getElementById("toggle-saved-sermons-btn");
+const toggleAllBtn = document.getElementById("toggle-all-sermons-btn");
 
 const ADMIN_SECRET_KEY = typeof getManaraAdminKey === "function"
     ? getManaraAdminKey()
     : "manara2026";
 
 let allSermons = [];
+let showSavedOnly = false;
+let showGridCards = false;
 
 function escapeHtml(text) {
     return String(text ?? "")
@@ -204,6 +208,31 @@ function mergeWithFallback(serverSermons) {
     return merged;
 }
 
+function getSavedSermonTitles() {
+    const keys = ["manara_favorites", "favorites", "manaraFavorites"];
+    const saved = new Set();
+
+    keys.forEach((key) => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+            if (!Array.isArray(parsed)) return;
+            parsed.forEach((entry) => {
+                if (!entry || typeof entry !== "object") return;
+                if (entry.type && entry.type !== "عظة") return;
+                if (entry.title) saved.add(String(entry.title).trim());
+            });
+        } catch (_) {}
+    });
+
+    return saved;
+}
+
+function isSermonSaved(sermon) {
+    const savedSet = getSavedSermonTitles();
+    const favTitle = `${sermon.title} — ${sermon.speaker}`;
+    return savedSet.has(favTitle) || savedSet.has(sermon.title);
+}
+
 function applyAdminVisibility() {
     isAdminMode = checkAdminMode();
     if (typeof applyManaraPermissions === "function") {
@@ -217,10 +246,345 @@ function applyAdminVisibility() {
     });
 }
 
+function getPoolByMode() {
+    return showSavedOnly ? allSermons.filter(isSermonSaved) : allSermons;
+}
+
+function populateSpeakers(preferredSpeaker = null) {
+    if (!speakerSelect) return;
+
+    const pool = getPoolByMode();
+    const currentVal = preferredSpeaker || speakerSelect.value || "all";
+    const speakers = [...new Set(pool.map(s => s.speaker))];
+
+    const API_BASE_URL = (
+    window.MANARA_API_URL ||
+    "https://manara-elkenisa-api.vercel.app"
+).replace(/\/+$/, "");
+
+function apiUrl(path) {
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    return `${API_BASE_URL}${cleanPath}`;
+}
+
+const FALLBACK_SERMONS = [
+    {
+        id: "fallback-_0FYZNCAhfc",
+        speaker: "أبونا داود لمعي",
+        title: "أزاي أعيش رايق - في الهدوء والطمأنينة تكون قوتكم",
+        summary: "عظة عن السلام الداخلي والتسليم لله وسط ضغوط الحياة اليومية.",
+        date: "٢٠٢٦",
+        duration: "٣٣ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=_0FYZNCAhfc"
+    },
+    {
+        id: "fallback-De4rqxM_dbk",
+        speaker: "أبونا بولس جورج",
+        title: "عظة نهاية السنة متدخلش سنة جديدة من غيرها",
+        summary: "رسالة روحية مع الشباب حول التوبة وبداية سنة جديدة مع المسيح.",
+        date: "٢٠٢٦",
+        duration: "٥٩ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=De4rqxM_dbk"
+    },
+    {
+        id: "fallback-4yqrewBx85M",
+        speaker: "البابا شنودة الثالث",
+        title: "مش لازم تعرف كل الإجابات… اتعلّم تسلّم لربنا",
+        summary: "تأمل في الثقة بتدبير الله وحياة التسليم عندما لا تتضح كل التفاصيل.",
+        date: "٢٠٢٦",
+        duration: "٤٤ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=4yqrewBx85M"
+    },
+    {
+        id: "fallback-Jc9EJA1oKqQ",
+        speaker: "أبونا إسحاق صبري",
+        title: "الجروح المخفية",
+        summary: "قراءة نفسية وروحية في التعامل مع الآلام والخبرات الداخلية غير الظاهرة.",
+        date: "٢٠٢٢",
+        duration: "١١ دقيقة",
+        videoUrl: "https://www.youtube.com/watch?v=Jc9EJA1oKqQ"
+    }
+];
+
+const speakerSelect = document.getElementById("speaker-select");
+const sermonSelect = document.getElementById("sermon-select");
+const sermonDetailsBox =
+    document.getElementById("sermon-viewer") ||
+    document.querySelector(".sermon-viewer") ||
+    document.getElementById("sermon-details") ||
+    document.querySelector(".sermon-details");
+const sermonsListBox =
+    document.getElementById("sermons-grid") ||
+    document.getElementById("sermons-list") ||
+    document.querySelector(".sermons-grid");
+const addSermonForm = document.getElementById("add-sermon-form");
+const toggleSavedBtn = document.getElementById("toggle-saved-sermons-btn");
+const toggleAllBtn = document.getElementById("toggle-all-sermons-btn");
+
+const ADMIN_SECRET_KEY = typeof getManaraAdminKey === "function"
+    ? getManaraAdminKey()
+    : "manara2026";
+
+let allSermons = [];
+let showSavedOnly = false;
+let showGridCards = false;
+
+function escapeHtml(text) {
+    return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function escapeAttr(text) {
+    return escapeHtml(text).replace(/`/g, "&#96;");
+}
+
+function extractYoutubeId(url) {
+    const match = String(url || "").match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+    );
+    return match ? match[1].toLowerCase() : "";
+}
+
+function checkAdminMode() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const queryKey = params.get("admin");
+        if (queryKey === "manara2026") {
+            localStorage.setItem("manara_admin_key", queryKey);
+            return true;
+        }
+        if (params.get("admin") === "off") {
+            localStorage.removeItem("manara_admin_key");
+            return false;
+        }
+        if (typeof isManaraAdmin === "function") {
+            return isManaraAdmin();
+        }
+        return localStorage.getItem("manara_admin_key") === "manara2026";
+    } catch (_) {
+        return false;
+    }
+}
+
+let isAdminMode = checkAdminMode();
+
+function getActiveAdminKey() {
+    if (typeof getManaraAdminKey === "function") {
+        return getManaraAdminKey();
+    }
+    return localStorage.getItem("manara_admin_key") || ADMIN_SECRET_KEY;
+}
+
+function stripHtml(text) {
+    return (text || "").toString().replace(/<[^>]*>/g, "").trim();
+}
+
+function normalizeSermon(item, idx = 0) {
+    const src = item && typeof item === "object" ? item : {};
+    const speaker = (
+        src.speaker ||
+        src.preacher ||
+        src.lecturer ||
+        src.author ||
+        src.speakerName ||
+        src.name ||
+        "واعظ منارة الكنيسة"
+    ).toString().trim();
+
+    const rawTitle =
+        src.title ||
+        src.sermonTitle ||
+        src.sermon_name ||
+        src.subject ||
+        (src.name && src.name.toString().trim() !== speaker ? src.name : "") ||
+        `عظة روحية (${idx + 1})`;
+
+    const title = rawTitle.toString().trim();
+
+    const rawSummary =
+        src.summary ||
+        src.description ||
+        src.desc ||
+        src.content ||
+        src.notes ||
+        "";
+    const cleanSummary = stripHtml(rawSummary) || "عظة روحية مسجلة في منارة الكنيسة.";
+
+    const date = (src.date || src.year || "٢٠٢٦").toString().trim();
+    const duration = (src.duration || src.time || "٤٠ دقيقة").toString().trim();
+
+    const videoUrl = (
+        src.videoUrl ||
+        src.video_url ||
+        src.videoSrc ||
+        src.video ||
+        src.youtubeUrl ||
+        src.youtubeEmbed ||
+        ""
+    ).toString().trim();
+
+    const rawId = src.id || `sermon-${idx + 1}`;
+    const isFallback = Boolean(src.isFallback || String(rawId).startsWith("fallback-"));
+
+    return {
+        id: String(rawId),
+        speaker,
+        title,
+        summary: cleanSummary,
+        date,
+        duration,
+        videoUrl,
+        isFallback
+    };
+}
+
+function mergeWithFallback(serverSermons) {
+    const merged = [...serverSermons];
+    const seenKeys = new Set(
+        serverSermons.map(s => {
+            const ytId = extractYoutubeId(s.videoUrl);
+            return ytId ? `yt:${ytId}` : `title:${s.title.toLowerCase()}|${s.speaker.toLowerCase()}`;
+        })
+    );
+
+    FALLBACK_SERMONS.forEach((fb, idx) => {
+        const normalizedFb = normalizeSermon({ ...fb, isFallback: true }, serverSermons.length + idx);
+        const ytId = extractYoutubeId(normalizedFb.videoUrl);
+        const key = ytId
+            ? `yt:${ytId}`
+            : `title:${normalizedFb.title.toLowerCase()}|${normalizedFb.speaker.toLowerCase()}`;
+
+        if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            merged.push(normalizedFb);
+        }
+    });
+
+    return merged;
+}
+
+function getSavedSermonTitles() {
+    const keys = ["manara_favorites", "favorites", "manaraFavorites"];
+    const saved = new Set();
+
+    keys.forEach((key) => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+            if (!Array.isArray(parsed)) return;
+            parsed.forEach((entry) => {
+                if (!entry || typeof entry !== "object") return;
+                if (entry.type && entry.type !== "عظة") return;
+                if (entry.title) saved.add(String(entry.title).trim());
+            });
+        } catch (_) {}
+    });
+
+    return saved;
+}
+
+function isSermonSaved(sermon) {
+    const savedSet = getSavedSermonTitles();
+    const favTitle = `${sermon.title} — ${sermon.speaker}`;
+    return savedSet.has(favTitle) || savedSet.has(sermon.title);
+}
+
+function applyAdminVisibility() {
+    isAdminMode = checkAdminMode();
+    if (typeof applyManaraPermissions === "function") {
+        applyManaraPermissions();
+    }
+    const adminPanels = document.querySelectorAll(
+        "#add-sermon-form, #upload-sermon-video-form, .admin-only, [data-admin-only]"
+    );
+    adminPanels.forEach(el => {
+        el.style.display = isAdminMode ? "" : "none";
+    });
+}
+
+function getPoolByMode() {
+    return showSavedOnly ? allSermons.filter(isSermonSaved) : allSermons;
+}
+
+function populateSpeakers(preferredSpeaker = null) {
+    if (!speakerSelect) return;
+
+    const pool = getPoolByMode();
+    const currentVal = preferredSpeaker || speakerSelect.value || "all";
+    const speakers = [...new Set(pool.map(s => s.speaker))];
+
+    speakerSelect.innerHTML = `<option value="all">كل الوعاظ</option>`;
+    speakers.forEach(speaker => {
+        const opt = document.createElement("option");
+        opt.value = speaker;
+        opt.textContent = speaker;
+        speakerSelect.appendChild(opt);
+    });
+
+    if (currentVal !== "all" && speakers.includes(currentVal)) {
+        speakerSelect.value = currentVal;
+    } else {
+        speakerSelect.value = "all";
+    }
+}
+
+function syncSermonsView(preferredSermonId = null) {
+    const pool = getPoolByMode();
+    const selectedSpeaker = speakerSelect ? speakerSelect.value : "all";
+
+    const matching = selectedSpeaker && selectedSpeaker !== "all"
+        ? pool.filter(s => s.speaker === selectedSpeaker)
+        : pool;
+
+    if (sermonSelect) {
+        const prevId = preferredSermonId || sermonSelect.value;
+        sermonSelect.innerHTML = `<option value="">اختر العظة...</option>`;
+
+        matching.forEach(sermon => {
+            const opt = document.createElement("option");
+            opt.value = sermon.id;
+            opt.textContent = sermon.title;
+            sermonSelect.appendChild(opt);
+        });
+
+        const chosen = matching.find(s => s.id === prevId) || matching[0] || null;
+        if (chosen) {
+            sermonSelect.value = chosen.id;
+            renderSermonDetails(chosen);
+        } else if (sermonDetailsBox) {
+            sermonDetailsBox.innerHTML = showSavedOnly
+                ? "<p>لا توجد عظات محفوظة بعد. اضغط «حفظ العظة» على أي عظة لتظهر هنا.</p>"
+                : "<p>لا توجد عظات متاحة لهذا الاختيار.</p>";
+        }
+    }
+
+    if (sermonsListBox) {
+        const shouldShow = showGridCards || showSavedOnly;
+        sermonsListBox.classList.toggle("is-hidden", !shouldShow);
+        if (shouldShow) {
+            renderSermonsList(matching);
+        } else {
+            sermonsListBox.innerHTML = "";
+        }
+    }
+
+    if (toggleSavedBtn) {
+        toggleSavedBtn.classList.toggle("is-active", showSavedOnly);
+        toggleSavedBtn.classList.toggle("is-outline", !showSavedOnly);
+    }
+    if (toggleAllBtn) {
+        toggleAllBtn.classList.toggle("is-active", showGridCards && !showSavedOnly);
+        toggleAllBtn.classList.toggle("is-outline", !(showGridCards && !showSavedOnly));
+    }
+}
+
 async function loadSermons() {
     applyAdminVisibility();
 
-    if (sermonsListBox) {
+    if (sermonsListBox && (showGridCards || showSavedOnly)) {
         sermonsListBox.innerHTML = "<p>جاري تحميل العظات من السيرفر...</p>";
     }
 
@@ -253,65 +617,18 @@ async function loadSermons() {
         allSermons = mergeWithFallback(normalizedServer);
 
         populateSpeakers();
-        populateSermonTitles(speakerSelect ? speakerSelect.value : "all");
-        renderSermonsList(allSermons);
+        syncSermonsView();
     } catch (err) {
         console.error("خطأ في تحميل العظات (تفعيل الوضع الاحتياطي):", err);
         allSermons = FALLBACK_SERMONS.map((item, idx) => normalizeSermon({ ...item, isFallback: true }, idx));
         populateSpeakers();
-        populateSermonTitles(speakerSelect ? speakerSelect.value : "all");
-        renderSermonsList(allSermons);
-        if (sermonDetailsBox && (!sermonSelect || !sermonSelect.value)) {
+        syncSermonsView();
+        if (sermonDetailsBox && !sermonDetailsBox.querySelector(".offline-fallback-note")) {
             sermonDetailsBox.insertAdjacentHTML(
                 "afterbegin",
-                "<p>تعذر الاتصال بالسيرفر حالياً؛ يتم عرض عظات احتياطية.</p>"
+                "<p class=\"offline-fallback-note\">تعذر الاتصال بالسيرفر حالياً؛ يتم عرض عظات احتياطية.</p>"
             );
         }
-    }
-}
-
-function populateSpeakers() {
-    if (!speakerSelect) return;
-
-    const currentVal = speakerSelect.value || "all";
-    const speakers = [...new Set(allSermons.map(s => s.speaker))];
-    speakerSelect.innerHTML = `<option value="all">كل الوعاظ</option>`;
-
-    speakers.forEach(speaker => {
-        const opt = document.createElement("option");
-        opt.value = speaker;
-        opt.textContent = speaker;
-        speakerSelect.appendChild(opt);
-    });
-
-    if ([...speakerSelect.options].some(o => o.value === currentVal)) {
-        speakerSelect.value = currentVal;
-    } else {
-        speakerSelect.value = "all";
-    }
-}
-
-function populateSermonTitles(selectedSpeaker = "all") {
-    if (!sermonSelect) return;
-
-    const matching = selectedSpeaker && selectedSpeaker !== "all"
-        ? allSermons.filter(s => s.speaker === selectedSpeaker)
-        : allSermons;
-
-    sermonSelect.innerHTML = `<option value="">اختر العظة...</option>`;
-
-    matching.forEach(sermon => {
-        const opt = document.createElement("option");
-        opt.value = sermon.id;
-        opt.textContent = `${sermon.title} — ${sermon.speaker}`;
-        sermonSelect.appendChild(opt);
-    });
-
-    if (matching.length > 0) {
-        sermonSelect.value = matching[0].id;
-        renderSermonDetails(matching[0]);
-    } else if (sermonDetailsBox) {
-        sermonDetailsBox.innerHTML = "<p>لا توجد عظات متاحة لهذا الواعظ حالياً.</p>";
     }
 }
 
@@ -434,12 +751,8 @@ function renderSermonsList(list) {
         btn.addEventListener("click", () => {
             const chosen = allSermons.find(s => s.id === btn.getAttribute("data-id"));
             if (!chosen) return;
-            if (speakerSelect) {
-                speakerSelect.value = chosen.speaker;
-                populateSermonTitles(chosen.speaker);
-            }
-            if (sermonSelect) sermonSelect.value = chosen.id;
-            renderSermonDetails(chosen);
+            populateSpeakers(chosen.speaker);
+            syncSermonsView(chosen.id);
             if (sermonDetailsBox) {
                 sermonDetailsBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
@@ -459,12 +772,7 @@ function renderSermonsList(list) {
 
 if (speakerSelect) {
     speakerSelect.addEventListener("change", () => {
-        const val = speakerSelect.value;
-        populateSermonTitles(val);
-        const filtered = val === "all"
-            ? allSermons
-            : allSermons.filter(s => s.speaker === val);
-        renderSermonsList(filtered);
+        syncSermonsView();
     });
 }
 
@@ -474,6 +782,31 @@ if (sermonSelect) {
         if (chosen) renderSermonDetails(chosen);
     });
 }
+
+toggleSavedBtn?.addEventListener("click", () => {
+    showSavedOnly = !showSavedOnly;
+    if (showSavedOnly) showGridCards = true;
+    populateSpeakers();
+    syncSermonsView();
+});
+
+toggleAllBtn?.addEventListener("click", () => {
+    showSavedOnly = false;
+    showGridCards = !showGridCards;
+    populateSpeakers();
+    syncSermonsView();
+});
+
+document.addEventListener("click", (e) => {
+    if (e.target.closest(".fav-add-btn, .save-sermon-btn")) {
+        setTimeout(() => {
+            if (showSavedOnly) {
+                populateSpeakers();
+                syncSermonsView();
+            }
+        }, 200);
+    }
+});
 
 if (addSermonForm) {
     addSermonForm.addEventListener("submit", async (e) => {
@@ -618,4 +951,8 @@ if (uploadVideoForm) {
     });
 }
 
-loadSermons();
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadSermons);
+} else {
+    loadSermons();
+}
